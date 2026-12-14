@@ -30,7 +30,7 @@ class Candidature extends Model
     ];
 
     protected $fillable = [
-        'user_id', 'formation_id', 'statut', 'motivation', 'numero_dossier', 'soumise_le',
+        'user_id', 'formation_id', 'session_souhaitee_id', 'statut', 'motivation', 'numero_dossier', 'soumise_le',
         'observations_internes', 'message_complement',
     ];
 
@@ -42,6 +42,11 @@ class Candidature extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function sessionSouhaitee(): BelongsTo
+    {
+        return $this->belongsTo(SessionFormation::class, 'session_souhaitee_id');
     }
 
     public function formation(): BelongsTo

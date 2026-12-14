@@ -35,6 +35,7 @@ class RoleSeeder extends Seeder
             'supports.publier' => 'Publier des supports pédagogiques',
             'presences.gerer' => 'Gérer les présences',
             'statistiques.voir' => 'Consulter les statistiques',
+            'entreprises.gerer' => 'Traiter les demandes des entreprises',
         ];
         foreach ($permissions as $code => $libelle) {
             Permission::updateOrCreate(['code' => $code], ['libelle' => $libelle]);
@@ -43,7 +44,7 @@ class RoleSeeder extends Seeder
         $map = [
             'admin' => array_keys($permissions),
             'gestionnaire' => ['formations.gerer', 'sessions.gerer', 'candidatures.voir',
-                'candidatures.decider', 'contenus.gerer', 'statistiques.voir'],
+                'candidatures.decider', 'contenus.gerer', 'statistiques.voir', 'entreprises.gerer'],
             'formateur' => ['supports.publier', 'presences.gerer'],
         ];
         foreach ($map as $roleCode => $codes) {
@@ -54,7 +55,8 @@ class RoleSeeder extends Seeder
         // Premier super administrateur : identifiants lus dans .env, jamais écrits dans le code.
         $email = env('ADMIN_EMAIL');
         $password = env('ADMIN_PASSWORD');
-        if ($email && $password) {
+        // Jamais pendant les tests : ils ne doivent pas dépendre du .env de la machine
+        if ($email && $password && ! app()->environment('testing')) {
             $admin = User::firstOrCreate(
                 ['email' => $email],
                 ['name' => env('ADMIN_NAME', 'Super administrateur'), 'password' => Hash::make($password)]

@@ -74,8 +74,8 @@ class FormationController extends Controller
     {
         $formation = Formation::publiee()->with('categorie')->where('slug', $slug)->firstOrFail();
 
-        $sessions = SessionFormation::ouvertesAVenir()
-            ->where('formation_id', $formation->id)->with(['salle', 'formateur.user'])->orderBy('date_debut')->get();
+        $sessions = SessionFormation::visiblesAuPublic()
+            ->where('formation_id', $formation->id)->with(['salle', 'formateur.user', 'seances'])->orderBy('date_debut')->get();
 
         return view('formations.show', ['formation' => $formation, 'sessions' => $sessions]);
     }

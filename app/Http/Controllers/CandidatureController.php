@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Candidature;
 use App\Models\Document;
 use App\Models\Formation;
+use App\Models\SessionFormation;
 use App\Services\CandidatureMailer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,8 +50,9 @@ class CandidatureController extends Controller
         Gate::authorize('view', $candidature);
 
         return view('candidatures.show', [
-            'candidature' => $candidature->load('formation', 'documents'),
+            'candidature' => $candidature->load('formation', 'documents', 'sessionSouhaitee'),
             'pieces' => config('candidature.pieces'),
+            'sessionsChoisissables' => $this->sessionsChoisissables($candidature),
         ]);
     }
 
@@ -61,8 +63,18 @@ class CandidatureController extends Controller
         $donnees = $request->validate([
             'motivation' => ['nullable', 'string', 'max:5000'],
             'type_public' => ['nullable', 'in:etudiant,professionnel,autre'],
+            'session_souhaitee_id' => ['nullable', 'integer'],
         ]);
-        $candidature->update(['motivation' => $donnees['motivation'] ?? null]);
+
+        $attributs = ['motivation' => $donnees['motivation'] ?? null];
+        if ($request->has('session_souhaitee_id')) {
+            $choix = $donnees['session_souhaitee_id'] ?? null;
+            if ($choix && ! $this->sessionsChoisissables($candidature)->contains('id', (int) $choix)) {
+                return back()->withInput()->withErrors(['session_souhaitee_id' => "Cette session n'est pas (ou plus) disponible : choisissez-en une autre."]);
+            }
+            $attributs['session_souhaitee_id'] = $choix ?: null;
+        }
+        $candidature->update($attributs);
 
         // Le profil du candidat alimente la statistique « étudiants / professionnels ».
         if (! empty($donnees['type_public'])) {
@@ -150,6 +162,16 @@ class CandidatureController extends Controller
             $erreurs['documents'] = 'Pièces obligatoires manquantes : '.$manquantes->implode(', ').'.';
         }
 
+        // Session : obligatoire quand au moins une session ouverte a des places ; vérifiée à nouveau au moment de soumettre.
+        $choisissables = $this->sessionsChoisissables($candidature);
+        if ($candidature->session_souhaitee_id) {
+            if (! $choisissables->contains('id', $candidature->session_souhaitee_id)) {
+                $erreurs['session_souhaitee_id'] = "La session choisie n'est plus disponible (complète ou fermée). Choisissez-en une autre.";
+            }
+        } elseif ($choisissables->isNotEmpty()) {
+            $erreurs['session_souhaitee_id'] = 'Choisissez la session que vous souhaitez suivre.';
+        }
+
         if ($erreurs) {
             return back()->withErrors($erreurs);
         }
@@ -166,5 +188,14 @@ class CandidatureController extends Controller
         app(CandidatureMailer::class)->notifier($candidature->fresh(['formation', 'user']), 'soumise');
 
         return back()->with('succes', 'Candidature soumise. Votre numéro de dossier : '.$candidature->numero_dossier);
+    }
+
+    /** Sessions que le candidat peut choisir : ouvertes aux inscriptions, à venir, avec au moins une place. */
+    private function sessionsChoisissables(Candidature $candidature)
+    {
+        return SessionFormation::ouvertesAVenir()
+            ->where('formation_id', $candidature->formation_id)
+            ->orderBy('date_debut')->get()
+            ->filter(fn ($s) => $s->placesRestantes() > 0)->values();
     }
 }

@@ -9,7 +9,7 @@
                 <p class="rounded bg-green-50 p-3 text-sm text-green-800">{{ session('succes') }}</p>
             @endif
 
-            <form method="POST" action="{{ route('admin.formations.update', $formation) }}" class="space-y-6 rounded-lg bg-white p-6 shadow-sm">
+            <form method="POST" action="{{ route('admin.formations.update', $formation) }}" enctype="multipart/form-data" class="space-y-6 rounded-lg bg-white p-6 shadow-sm">
                 @method('PUT')
                 @include('admin.formations._form')
                 <div class="flex gap-3">

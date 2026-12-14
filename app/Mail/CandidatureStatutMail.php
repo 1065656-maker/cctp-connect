@@ -24,6 +24,16 @@ class CandidatureStatutMail extends Mailable
         $texte = config("emails.evenements.{$this->evenement}");
         $contact = array_filter(config('cctp.contact', []));
 
+        // Session concernée : l'inscription confirmée si elle existe, sinon la session souhaitée par le candidat
+        $session = $this->evenement === 'inscription_confirmee'
+            ? ($this->candidature->inscription?->session ?? $this->candidature->sessionSouhaitee)
+            : $this->candidature->sessionSouhaitee;
+        $session?->loadMissing('salle');
+        $sessionTexte = $session
+            ? 'Du '.$session->date_debut->format('d/m/Y').' au '.$session->date_fin->format('d/m/Y')
+                .' ('.$session->libelleModalite().($session->salle ? ', '.$session->salle->nom : '').')'
+            : null;
+
         return new Content(
             view: 'emails.candidature',
             text: 'emails.candidature-text',
@@ -31,6 +41,8 @@ class CandidatureStatutMail extends Mailable
                 'nomComplet' => trim(($user->prenom ?? '').' '.($user->nom ?? '')) ?: $user->name,
                 'numeroDossier' => $this->candidature->numero_dossier,
                 'formation' => $this->candidature->formation->titre,
+                'session' => $sessionTexte,
+                'libelleSession' => $this->evenement === 'inscription_confirmee' ? 'Session' : 'Session souhaitée',
                 'statut' => $this->candidature->libelleStatut(),
                 'titre' => $texte['titre'],
                 'texte' => $texte['message'],

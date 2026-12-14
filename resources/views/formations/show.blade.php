@@ -14,6 +14,10 @@
             <div>@include('formations._bouton-candidature')</div>
         </div>
 
+        @if ($formation->urlImage())
+            <img src="{{ $formation->urlImage() }}" alt="" class="mt-6 max-h-72 w-full rounded object-cover">
+        @endif
+
         <dl class="mt-6 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-5">
             <div><dt class="text-slate-500">Niveau</dt>
                 <dd class="font-medium">{{ $formation->niveau ? \App\Models\Formation::NIVEAUX[$formation->niveau] : 'À confirmer' }}</dd></div>
@@ -46,14 +50,31 @@
 
         <section class="mt-10">
             <h2 class="text-xl font-semibold text-slate-900">Prochaines sessions</h2>
+            <p class="mt-1 text-sm text-slate-500">Durée totale de la formation : <strong>{{ $formation->duree_heures ? $formation->duree_heures.' heures' : 'à confirmer' }}</strong></p>
             @forelse ($sessions as $session)
-                <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 p-4 text-sm">
-                    <span class="font-medium">Du {{ $session->date_debut->format('d/m/Y H:i') }} au {{ $session->date_fin->format('d/m/Y H:i') }}</span>
-                    <span class="text-slate-500">
+                @php $places = $session->placesRestantes(); $ouverte = $session->statut === 'ouverte' && $places > 0; @endphp
+                <div class="mt-3 rounded border border-slate-200 p-4 text-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-medium">@if ($session->reference) {{ $session->reference }} · @endif Du {{ $session->date_debut->format('d/m/Y H:i') }} au {{ $session->date_fin->format('d/m/Y H:i') }}</span>
+                        <span class="rounded px-2 py-1 text-xs font-medium {{ $ouverte ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-700' }}">{{ $ouverte ? 'Inscriptions ouvertes' : 'Complète' }}</span>
+                    </div>
+                    <p class="mt-1 text-slate-500">
+                        Modalité : {{ $session->libelleModalite() }} ·
                         @if ($session->formateur) Formateur : {{ $session->formateur->user->name }} · @endif
-                        @if ($session->salle) Lieu : {{ $session->salle->nom }} · @endif
-                        {{ $session->placesRestantes() }} place(s) restante(s) sur {{ $session->capacite_max }}
-                    </span>
+                        @if ($session->salle) Lieu : {{ $session->salle->nom }} ·
+                        @elseif ($session->lieu) Lieu : {{ $session->lieu }} · @endif
+                        {{ $places }} place(s) restante(s) sur {{ $session->capacite_max }}
+                    </p>
+                    @if ($session->seances->isNotEmpty())
+                        <details class="mt-2">
+                            <summary class="cursor-pointer text-blue-900">{{ $session->seances->count() }} séance(s) · {{ \App\Models\Seance::formaterMinutes((int) $session->seances->sum('duree_minutes')) }} au total</summary>
+                            <ul class="mt-2 list-disc pl-5 text-slate-600">
+                                @foreach ($session->seances->sortBy(['date', 'heure_debut']) as $seance)
+                                    <li>{{ $seance->jour()->format('d/m/Y') }}, {{ $seance->plage() }} ({{ \App\Models\Seance::formaterMinutes($seance->duree_minutes) }}){{ $seance->theme ? ' : '.$seance->theme : '' }}</li>
+                                @endforeach
+                            </ul>
+                        </details>
+                    @endif
                 </div>
             @empty
                 <p class="mt-3 rounded border border-dashed border-slate-300 p-4 text-sm text-slate-500">Aucune session ouverte pour le moment. Vous pouvez tout de même candidater : le Centre vous informera des prochaines dates.</p>

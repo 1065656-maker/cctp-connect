@@ -19,7 +19,7 @@ class SessionController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = SessionFormation::with(['formation', 'formateur.user', 'salle']);
+        $query = SessionFormation::with(['formation', 'formateur.user', 'salle'])->withCount('seances');
 
         if ($request->filled('formation')) {
             $query->where('formation_id', (int) $request->input('formation'));
@@ -46,6 +46,9 @@ class SessionController extends Controller
     public function store(SessionRequest $request): RedirectResponse
     {
         $session = $this->enregistrer($request->validated(), null);
+        if (blank($session->reference)) {
+            $session->update(['reference' => sprintf('SES-%s-%04d', now()->format('Y'), $session->id)]);
+        }
         LogActivite::enregistrer($request->user(), 'session.creee', $session, $request->ip());
 
         return redirect()->route('admin.sessions.index')->with('succes', 'Session créée.');
@@ -67,6 +70,13 @@ class SessionController extends Controller
     /** Contrôle des conflits et enregistrement dans la même transaction. */
     private function enregistrer(array $donnees, ?SessionFormation $session): SessionFormation
     {
+        // Modalité : « présentiel » par défaut à la création ; en modification, une valeur vide ne remplace pas l'existante.
+        if (! $session) {
+            $donnees['modalite'] = $donnees['modalite'] ?? 'presentiel';
+        } elseif (array_key_exists('modalite', $donnees) && $donnees['modalite'] === null) {
+            unset($donnees['modalite']);
+        }
+
         return DB::transaction(function () use ($donnees, $session) {
             if ($donnees['statut'] !== 'annulee') {
                 $erreurs = SessionFormation::verifierConflits(

@@ -15,7 +15,7 @@ class FormationRequest extends FormRequest
     /** Une case non cochée n'est pas envoyée par le navigateur : on la convertit en faux. */
     protected function prepareForValidation(): void
     {
-        $this->merge(['mise_en_avant' => $this->boolean('mise_en_avant')]);
+        $this->merge(['mise_en_avant' => $this->boolean('mise_en_avant'), 'supprimer_image' => $this->boolean('supprimer_image')]);
     }
 
     public function rules(): array
@@ -31,9 +31,24 @@ class FormationRequest extends FormRequest
             'public_cible' => ['required', 'in:etudiants,professionnels,tous'],
             'niveau' => ['nullable', 'in:debutant,intermediaire,avance'],
             'mise_en_avant' => ['boolean'],
-            'duree_heures' => ['nullable', 'integer', 'min:1', 'max:2000'],
+            // Pas de SVG (peut contenir du script) : formats raster uniquement
+            'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'supprimer_image' => ['boolean'],
+            'duree_heures' => ['required', 'integer', 'min:1', 'max:2000'],
             'modalite' => ['nullable', 'in:presentiel,distance,hybride'],
             'cout' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'duree_heures.required' => 'La durée de la formation est obligatoire : indiquez le nombre total d\'heures (par exemple 20).',
+            'duree_heures.integer' => 'La durée doit être un nombre entier d\'heures (par exemple 20).',
+            'duree_heures.min' => 'La durée doit être strictement supérieure à zéro.',
+            'duree_heures.max' => 'La durée ne peut pas dépasser 2000 heures.',
+            'image.mimes' => 'Image refusée : JPG, PNG ou WebP uniquement.',
+            'image.max' => 'Image trop lourde (2 Mo maximum).',
         ];
     }
 

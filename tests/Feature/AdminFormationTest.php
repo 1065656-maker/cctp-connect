@@ -38,6 +38,7 @@ class AdminFormationTest extends TestCase
             'categorie_id' => $this->categorie->id,
             'titre' => 'Initiation au reseau',
             'public_cible' => 'tous',
+            'duree_heures' => 20,
         ], $extra);
     }
 
@@ -95,7 +96,7 @@ class AdminFormationTest extends TestCase
 
     public function test_publication_puis_visible_au_public_puis_archivage(): void
     {
-        $f = Formation::create(['categorie_id' => $this->categorie->id, 'titre' => 'Complete', 'slug' => 'complete', 'description' => 'Texte']);
+        $f = Formation::create(['categorie_id' => $this->categorie->id, 'titre' => 'Complete', 'slug' => 'complete', 'description' => 'Texte', 'duree_heures' => 20]);
         $gestionnaire = $this->userWithRole('gestionnaire');
 
         $this->actingAs($gestionnaire)->patch("/admin/formations/{$f->id}/statut", ['statut' => 'publiee']);

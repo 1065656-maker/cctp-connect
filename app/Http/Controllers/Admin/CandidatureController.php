@@ -50,16 +50,19 @@ class CandidatureController extends Controller
         // Sessions ouvertes de la formation, avec au moins une place libre (pour inscrire un candidat accepté)
         $sessionsDisponibles = collect();
         if ($candidature->statut === 'acceptee') {
+            $estAdmin = auth()->user()->hasRole('admin');
             $sessionsDisponibles = SessionFormation::where('formation_id', $candidature->formation_id)
-                ->where('statut', 'ouverte')->where('date_fin', '>=', now())
+                ->whereIn('statut', $estAdmin ? ['ouverte', 'complete'] : ['ouverte'])->where('date_fin', '>=', now())
                 ->orderBy('date_debut')->get()
-                ->filter(fn ($s) => $s->placesRestantes() > 0);
+                // Un administrateur voit aussi les sessions complètes (inscription hors capacité = décision administrative)
+                ->filter(fn ($s) => $estAdmin || $s->placesRestantes() > 0);
         }
 
         return view('admin.candidatures.show', [
             'candidature' => $candidature->load('user', 'formation', 'documents', 'inscription.session'),
             'pieces' => config('candidature.pieces'),
             'sessionsDisponibles' => $sessionsDisponibles,
+            'peutForcer' => auth()->user()->hasRole('admin'),
         ]);
     }
 

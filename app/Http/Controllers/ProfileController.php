@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Services\CompteAnonymiseur;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -38,7 +41,8 @@ class ProfileController extends Controller
     }
 
     /**
-     * Delete the user's account.
+     * Delete the user's account. Un compte sans historique est supprimé ; un compte lié à des candidatures,
+     * inscriptions, attestations, etc. est anonymisé (son historique est conservé sans donnée personnelle).
      */
     public function destroy(Request $request): RedirectResponse
     {
@@ -50,7 +54,11 @@ class ProfileController extends Controller
 
         Auth::logout();
 
-        $user->delete();
+        try {
+            $user->delete();
+        } catch (QueryException) {
+            app(CompteAnonymiseur::class)->anonymiser($user->fresh());
+        }
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

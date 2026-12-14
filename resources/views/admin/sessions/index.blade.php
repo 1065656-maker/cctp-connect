@@ -33,13 +33,13 @@
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($sessions as $session)
                             <tr>
-                                <td class="px-4 py-3 font-medium">{{ $session->formation->titre }}</td>
+                                <td class="px-4 py-3 font-medium">{{ $session->formation->titre }}<br><span class="text-xs font-normal text-gray-500">{{ $session->reference ?? '—' }} · {{ $session->libelleModalite() }}</span></td>
                                 <td class="px-4 py-3">{{ $session->date_debut->format('d/m/Y H:i') }}<br><span class="text-xs text-gray-500">→ {{ $session->date_fin->format('d/m/Y H:i') }}</span></td>
                                 <td class="px-4 py-3">{{ $session->formateur?->user->name ?? '—' }}</td>
                                 <td class="px-4 py-3">{{ $session->salle?->nom ?? '—' }}</td>
                                 <td class="px-4 py-3">{{ $session->capacite_max }}</td>
                                 <td class="px-4 py-3"><span class="rounded bg-blue-50 px-2 py-1 text-xs font-medium text-blue-900">{{ $session->libelleStatut() }}</span></td>
-                                <td class="px-4 py-3 whitespace-nowrap"><a href="{{ route('admin.sessions.edit', $session) }}" class="text-blue-900 hover:underline">Modifier</a> · <a href="{{ route('admin.sessions.participants', $session) }}" class="text-blue-900 hover:underline">Participants</a></td>
+                                <td class="px-4 py-3 whitespace-nowrap"><a href="{{ route('admin.sessions.edit', $session) }}" class="text-blue-900 hover:underline">Modifier</a> · <a href="{{ route('admin.sessions.participants', $session) }}" class="text-blue-900 hover:underline">Participants</a> · <a href="{{ route('admin.sessions.seances', $session) }}" class="text-blue-900 hover:underline">Séances ({{ $session->seances_count }})</a></td>
                             </tr>
                         @empty
                             <tr><td colspan="7" class="px-4 py-8 text-center text-gray-500">Aucune session.</td></tr>

@@ -39,7 +39,7 @@
                             <tr>
                                 <td class="px-4 py-3 font-medium">{{ $formation->titre }}</td>
                                 <td class="px-4 py-3">{{ $formation->categorie->nom }}</td>
-                                <td class="px-4 py-3">{{ $formation->duree_heures ? $formation->duree_heures.' h' : '—' }}</td>
+                                <td class="px-4 py-3">@if ($formation->duree_heures) {{ $formation->duree_heures }} h @else <span class="rounded bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">Durée manquante</span> @endif</td>
                                 <td class="px-4 py-3">
                                     @php $badges = ['brouillon' => ['Brouillon', 'bg-yellow-100 text-yellow-800'], 'publiee' => ['Publiée', 'bg-green-100 text-green-800'], 'archivee' => ['Archivée', 'bg-gray-200 text-gray-700']]; @endphp
                                     <span class="rounded px-2 py-1 text-xs font-medium {{ $badges[$formation->statut][1] }}">{{ $badges[$formation->statut][0] }}</span>

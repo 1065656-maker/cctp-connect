@@ -33,22 +33,37 @@ class InscriptionController extends Controller
             return back()->withErrors(['session_id' => 'Seule une candidature acceptée peut être inscrite à une session.']);
         }
 
-        $donnees = $request->validate(['session_id' => ['required', 'integer', 'exists:sessions_formation,id']]);
+        $donnees = $request->validate([
+            'session_id' => ['required', 'integer', 'exists:sessions_formation,id'],
+            'forcer' => ['nullable', 'boolean'],
+        ]);
 
-        DB::transaction(function () use ($candidature, $donnees) {
+        // Inscrire dans une session complète est une décision administrative : réservée aux administrateurs.
+        $forcer = $request->boolean('forcer');
+        if ($forcer && ! $request->user()->hasRole('admin')) {
+            return back()->withErrors(['session_id' => "Seul un administrateur peut inscrire au-delà de la capacité d'une session."]);
+        }
+        $horsCapacite = false;
+
+        DB::transaction(function () use ($candidature, $donnees, $forcer, &$horsCapacite) {
             // Verrou sur la session : deux inscriptions simultanées ne peuvent pas dépasser la capacité.
             $session = SessionFormation::whereKey($donnees['session_id'])->lockForUpdate()->firstOrFail();
 
             if ((int) $session->formation_id !== (int) $candidature->formation_id) {
                 throw ValidationException::withMessages(['session_id' => 'Cette session ne correspond pas à la formation demandée.']);
             }
-            if ($session->statut !== 'ouverte') {
-                throw ValidationException::withMessages(['session_id' => "Cette session n'est pas ouverte aux inscriptions."]);
+            if ($session->statut !== 'ouverte' && ! ($forcer && $session->statut === 'complete')) {
+                throw ValidationException::withMessages(['session_id' => $session->statut === 'complete'
+                    ? 'Cette session est complète.'
+                    : "Cette session n'est pas ouverte aux inscriptions."]);
             }
 
             $prises = $session->placesPrises();
             if ($prises >= $session->capacite_max) {
-                throw ValidationException::withMessages(['session_id' => 'Cette session est complète.']);
+                if (! $forcer) {
+                    throw ValidationException::withMessages(['session_id' => 'Cette session est complète.']);
+                }
+                $horsCapacite = true;
             }
 
             Inscription::updateOrCreate(
@@ -57,7 +72,7 @@ class InscriptionController extends Controller
             );
             $candidature->update(['statut' => 'inscription_confirmee']);
 
-            if ($prises + 1 >= $session->capacite_max) {
+            if ($session->statut === 'ouverte' && $prises + 1 >= $session->capacite_max) {
                 $session->update(['statut' => 'complete']);
             }
 
@@ -66,7 +81,7 @@ class InscriptionController extends Controller
 
         $candidature->user->notify(new StatutCandidatureChange($candidature->fresh('formation')));
         app(CandidatureMailer::class)->notifier($candidature->fresh(['formation', 'user']), 'inscription_confirmee');
-        LogActivite::enregistrer($request->user(), 'inscription.creee', $candidature, $request->ip());
+        LogActivite::enregistrer($request->user(), $horsCapacite ? 'inscription.hors_capacite' : 'inscription.creee', $candidature, $request->ip());
 
         return back()->with('succes', 'Candidat inscrit à la session.');
     }

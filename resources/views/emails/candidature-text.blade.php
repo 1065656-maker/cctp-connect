@@ -13,6 +13,9 @@ Message du Centre :
 
 Numéro de dossier : {!! $numeroDossier ?? "En cours d'attribution" !!}
 Formation : {!! $formation !!}
+@if ($session)
+{!! $libelleSession !!} : {!! $session !!}
+@endif
 Statut : {!! $statut !!}
 
 Voir ma candidature : {!! $lien !!}

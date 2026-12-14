@@ -12,7 +12,7 @@ class Formation extends Model
 {
     public const NIVEAUX = ['debutant' => 'Débutant', 'intermediaire' => 'Intermédiaire', 'avance' => 'Avancé'];
 
-    public const MODALITES = ['presentiel' => 'Présentiel', 'distance' => 'À distance', 'hybride' => 'Hybride'];
+    public const MODALITES = ['presentiel' => 'Présentiel', 'distance' => 'Distanciel', 'hybride' => 'Hybride'];
 
     public const PUBLICS = ['etudiants' => 'Étudiants', 'professionnels' => 'Professionnels', 'tous' => 'Tous publics'];
 
@@ -37,6 +37,11 @@ class Formation extends Model
     }
 
     /** Prochaine session ouverte aux inscriptions (la plus proche dans le temps). */
+    public function urlImage(): ?string
+    {
+        return $this->image ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->image) : null;
+    }
+
     public function prochaineSession(): HasOne
     {
         return $this->hasOne(SessionFormation::class)->ofMany(

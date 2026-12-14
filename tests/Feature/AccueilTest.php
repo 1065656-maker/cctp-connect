@@ -49,7 +49,7 @@ class AccueilTest extends TestCase
             ->assertSee('action="'.route('formations.index').'"', false)
             ->assertSee('name="q"', false)
             ->assertSee('name="categorie"', false)
-            ->assertSee('Découvrir nos formations')->assertSee("S'inscrire à une formation");
+            ->assertSee('Découvrir nos formations')->assertSee("S'inscrire à une formation", false); // texte littéral de la vue : non échappé
     }
 
     public function test_les_domaines_affichent_le_nombre_de_formations_publiees(): void

@@ -43,7 +43,7 @@
                 <a href="{{ route('formations.index') }}" class="mt-2 block text-blue-900 hover:underline">Consulter le catalogue des formations →</a>
             </div>
 
-            @canany(['formations.gerer', 'candidatures.voir', 'sessions.gerer', 'utilisateurs.gerer', 'contenus.gerer', 'statistiques.voir'])
+            @canany(['formations.gerer', 'candidatures.voir', 'sessions.gerer', 'utilisateurs.gerer', 'contenus.gerer', 'statistiques.voir', 'entreprises.gerer'])
                 <div class="rounded-lg bg-white p-6 shadow-sm">
                     <h3 class="font-semibold text-gray-900">Administration</h3>
                     @can('formations.gerer')
@@ -61,12 +61,21 @@
                     @endcan
                     @can('utilisateurs.gerer')
                         <a href="{{ route('admin.formateurs.index') }}" class="mt-2 block text-blue-900 hover:underline">Gérer les formateurs →</a>
+                        <a href="{{ route('admin.utilisateurs.index') }}" class="mt-2 block text-blue-900 hover:underline">Gérer les utilisateurs →</a>
                     @endcan
                     @can('contenus.gerer')
                         <a href="{{ route('admin.actualites.index') }}" class="mt-2 block text-blue-900 hover:underline">Gérer les actualités →</a>
+                        <a href="{{ route('admin.contenus.edit') }}" class="mt-2 block text-blue-900 hover:underline">Informations du Centre (coordonnées, À propos) →</a>
+                        <a href="{{ route('admin.partenaires.index') }}" class="mt-2 block text-blue-900 hover:underline">Partenaires →</a>
+                        <a href="{{ route('admin.documents.index') }}" class="mt-2 block text-blue-900 hover:underline">Documents à télécharger →</a>
                     @endcan
                     @can('statistiques.voir')
                         <a href="{{ route('admin.statistiques') }}" class="mt-2 block text-blue-900 hover:underline">Statistiques →</a>
+                    @endcan
+                    @can('entreprises.gerer')
+                        <a href="{{ route('admin.entreprises.index') }}" class="mt-2 block text-blue-900 hover:underline">Demandes des entreprises
+                            @php $nouvelles = \App\Models\DemandeEntreprise::where('statut', 'nouvelle')->count(); @endphp
+                            @if ($nouvelles > 0) <span class="ml-1 rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-900">{{ $nouvelles }} nouvelle(s)</span> @endif →</a>
                     @endcan
                 </div>
             @endcanany

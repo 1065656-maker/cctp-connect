@@ -12,14 +12,14 @@ class SessionFormation extends Model
     protected $table = 'sessions_formation';
 
     public const STATUTS = [
-        'planifiee' => 'Planifiée',
+        'planifiee' => 'Programmée',
         'ouverte' => 'Ouverte aux inscriptions',
         'complete' => 'Complète',
         'terminee' => 'Terminée',
         'annulee' => 'Annulée',
     ];
 
-    protected $fillable = ['formation_id', 'formateur_id', 'salle_id', 'date_debut', 'date_fin', 'capacite_max', 'statut'];
+    protected $fillable = ['reference', 'formation_id', 'formateur_id', 'salle_id', 'modalite', 'lieu', 'date_debut', 'date_fin', 'capacite_max', 'statut'];
 
     protected function casts(): array
     {
@@ -39,6 +39,35 @@ class SessionFormation extends Model
     public function salle(): BelongsTo
     {
         return $this->belongsTo(Salle::class);
+    }
+
+    public function seances(): HasMany
+    {
+        return $this->hasMany(Seance::class, 'session_id');
+    }
+
+    /** Heures effectivement réparties en séances (durée de la session, à ne pas confondre avec sa période calendaire). */
+    public function minutesProgrammees(): int
+    {
+        return (int) $this->seances()->sum('duree_minutes');
+    }
+
+    public function dureeFormationMinutes(): ?int
+    {
+        $heures = $this->formation->duree_heures;
+
+        return $heures ? $heures * 60 : null;
+    }
+
+    public function libelleModalite(): string
+    {
+        return Formation::MODALITES[$this->modalite] ?? '';
+    }
+
+    /** Sessions montrées au public : ouvertes aux inscriptions ou complètes, pas encore commencées. */
+    public function scopeVisiblesAuPublic(Builder $query): Builder
+    {
+        return $query->whereIn('statut', ['ouverte', 'complete'])->where('date_debut', '>=', now());
     }
 
     public function inscriptions(): HasMany

@@ -15,6 +15,7 @@
                 <a href="{{ route('apropos') }}" class="hover:underline">À propos</a>
                 <a href="{{ route('formations.index') }}" class="hover:underline">Formations</a>
                 <a href="{{ route('actualites.index') }}" class="hover:underline">Actualités</a>
+                <a href="{{ route('entreprises') }}" class="hover:underline">Entreprises</a>
                 <a href="{{ route('calendrier') }}" class="hover:underline">Calendrier</a>
                 <a href="{{ route('contact') }}" class="hover:underline">Contact</a>
                 @auth
@@ -44,6 +45,11 @@
                     <li><a href="{{ route('apropos') }}" class="hover:underline">À propos</a></li>
                     <li><a href="{{ route('contact') }}" class="hover:underline">Contact</a></li>
                     <li><a href="{{ route('verification.formulaire') }}" class="hover:underline">Vérifier une attestation</a></li>
+                    <li><a href="{{ route('legal.mentions') }}" class="hover:underline">Mentions légales</a></li>
+                    <li><a href="{{ route('legal.confidentialite') }}" class="hover:underline">Politique de confidentialité</a></li>
+                    @if (\App\Models\DocumentPublic::where('actif', true)->exists())
+                        <li><a href="{{ route('documents.index') }}" class="hover:underline">Documents à télécharger</a></li>
+                    @endif
                 </ul>
             </div>
             <div>

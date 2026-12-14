@@ -41,6 +41,13 @@
                 </section>
             @endif
 
+            @if ($candidature->sessionSouhaitee && ! $candidature->estModifiable() && ! $candidature->inscription)
+                <section class="rounded-lg bg-white p-6 shadow-sm">
+                    <h3 class="font-semibold text-gray-900">Session souhaitée</h3>
+                    <p class="mt-2 text-sm text-gray-700">Du {{ $candidature->sessionSouhaitee->date_debut->format('d/m/Y') }} au {{ $candidature->sessionSouhaitee->date_fin->format('d/m/Y') }} ({{ $candidature->sessionSouhaitee->libelleModalite() }})</p>
+                </section>
+            @endif
+
             <section class="rounded-lg bg-white p-6 shadow-sm">
                 <h3 class="font-semibold text-gray-900">Lettre de motivation</h3>
                 @if ($candidature->estModifiable())
@@ -55,6 +62,20 @@
                                 @endforeach
                             </select>
                         </div>
+                        @if ($sessionsChoisissables->isNotEmpty() || $candidature->session_souhaitee_id)
+                            <div>
+                                <label for="session_souhaitee_id" class="block text-sm font-medium text-gray-700">Session souhaitée</label>
+                                <select id="session_souhaitee_id" name="session_souhaitee_id" class="mt-1 w-full rounded border-gray-300">
+                                    <option value="">{{ $sessionsChoisissables->isNotEmpty() ? 'Choisir une session…' : 'Aucune session disponible pour le moment' }}</option>
+                                    @foreach ($sessionsChoisissables as $choix)
+                                        <option value="{{ $choix->id }}" @selected((int) old('session_souhaitee_id', $candidature->session_souhaitee_id) === $choix->id)>
+                                            Du {{ $choix->date_debut->format('d/m/Y') }} au {{ $choix->date_fin->format('d/m/Y') }} · {{ $choix->libelleModalite() }} · {{ $choix->placesRestantes() }} place(s)
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <p class="mt-1 text-xs text-gray-500">Seules les sessions ouvertes aux inscriptions et disposant de places sont proposées.</p>
+                            </div>
+                        @endif
                         <textarea name="motivation" rows="6" class="w-full rounded border-gray-300">{{ old('motivation', $candidature->motivation) }}</textarea>
                         <button class="rounded bg-gray-800 px-4 py-2 text-sm text-white">Enregistrer le brouillon</button>
                     </form>

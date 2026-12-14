@@ -16,11 +16,23 @@
         </select>
     </div>
     <div>
-        <label class="block text-sm font-medium">Début *</label>
+        <label class="block text-sm font-medium">Nom ou référence de la session</label>
+        <input name="reference" maxlength="40" value="{{ old('reference', $session->reference) }}" placeholder="Générée automatiquement si vide" class="mt-1 w-full rounded border-gray-300">
+    </div>
+    <div>
+        <label class="block text-sm font-medium">Modalité *</label>
+        <select name="modalite" class="mt-1 w-full rounded border-gray-300">
+            @foreach (\App\Models\Formation::MODALITES as $valeur => $libelle)
+                <option value="{{ $valeur }}" @selected(old('modalite', $session->modalite ?? 'presentiel') === $valeur)>{{ $libelle }}</option>
+            @endforeach
+        </select>
+    </div>
+    <div>
+        <label class="block text-sm font-medium">Début (date et heure) *</label>
         <input type="datetime-local" name="date_debut" required value="{{ old('date_debut', $session->date_debut?->format('Y-m-d\TH:i')) }}" class="mt-1 w-full rounded border-gray-300">
     </div>
     <div>
-        <label class="block text-sm font-medium">Fin *</label>
+        <label class="block text-sm font-medium">Fin (date et heure) *</label>
         <input type="datetime-local" name="date_fin" required value="{{ old('date_fin', $session->date_fin?->format('Y-m-d\TH:i')) }}" class="mt-1 w-full rounded border-gray-300">
     </div>
     <div>
@@ -42,6 +54,10 @@
         </select>
     </div>
     <div>
+        <label class="block text-sm font-medium">Lieu précis, lien de visioconférence ou plateforme</label>
+        <input name="lieu" maxlength="255" value="{{ old('lieu', $session->lieu) }}" class="mt-1 w-full rounded border-gray-300">
+    </div>
+    <div>
         <label class="block text-sm font-medium">Capacité maximale *</label>
         <input type="number" name="capacite_max" min="1" required value="{{ old('capacite_max', $session->capacite_max) }}" class="mt-1 w-full rounded border-gray-300">
     </div>
@@ -52,6 +68,6 @@
                 <option value="{{ $valeur }}" @selected(old('statut', $session->statut) === $valeur)>{{ $libelle }}</option>
             @endforeach
         </select>
-        <p class="mt-1 text-xs text-gray-500">Seules les sessions « ouvertes » sont visibles du public.</p>
+        <p class="mt-1 text-xs text-gray-500">Le public voit les sessions « ouvertes aux inscriptions » et « complètes ». Les heures se répartissent ensuite en séances.</p>
     </div>
 </div>

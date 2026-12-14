@@ -25,6 +25,7 @@
                     <div><dt class="text-gray-500">Téléphone</dt><dd class="font-medium">{{ $candidature->user->telephone ?? '—' }}</dd></div>
                     <div><dt class="text-gray-500">Profil</dt><dd class="font-medium">{{ $candidature->user->type_public ?? '—' }}</dd></div>
                     <div><dt class="text-gray-500">Soumise le</dt><dd class="font-medium">{{ $candidature->soumise_le?->format('d/m/Y H:i') }}</dd></div>
+                    <div><dt class="text-gray-500">Session souhaitée</dt><dd class="font-medium">@if ($candidature->sessionSouhaitee) Du {{ $candidature->sessionSouhaitee->date_debut->format('d/m/Y') }} au {{ $candidature->sessionSouhaitee->date_fin->format('d/m/Y') }} ({{ $candidature->sessionSouhaitee->libelleModalite() }}) @else <span class="font-normal text-gray-400">Aucune</span> @endif</dd></div>
                 </dl>
             </section>
 
@@ -83,9 +84,12 @@
                                 @csrf
                                 <select name="session_id" required class="rounded border-gray-300">
                                     @foreach ($sessionsDisponibles as $session)
-                                        <option value="{{ $session->id }}">Du {{ $session->date_debut->format('d/m/Y H:i') }} au {{ $session->date_fin->format('d/m/Y H:i') }} ({{ $session->placesRestantes() }} place(s) restante(s))</option>
+                                        <option value="{{ $session->id }}" @selected((int) $candidature->session_souhaitee_id === $session->id)>Du {{ $session->date_debut->format('d/m/Y H:i') }} au {{ $session->date_fin->format('d/m/Y H:i') }} · {{ $session->libelleModalite() }} ({{ $session->placesRestantes() }} place(s) restante(s)){{ $session->placesRestantes() === 0 ? ' — complète' : '' }}</option>
                                     @endforeach
                                 </select>
+                                @if ($peutForcer)
+                                    <label class="flex w-full items-center gap-2 text-sm text-gray-600"><input type="checkbox" name="forcer" value="1" class="rounded border-gray-300"> Inscrire même si la session est complète (décision administrative)</label>
+                                @endif
                                 <button class="rounded bg-blue-900 px-5 py-2 font-medium text-white hover:bg-blue-800">Inscrire le candidat</button>
                             </form>
                         @endif

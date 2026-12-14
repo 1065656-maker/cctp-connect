@@ -21,6 +21,7 @@
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border:1px solid #e2e8f0;border-radius:4px;font-size:14px;">
                 <tr><td style="padding:10px 14px;color:#64748b;width:38%;border-bottom:1px solid #e2e8f0;">Numéro de dossier</td><td style="padding:10px 14px;font-weight:bold;border-bottom:1px solid #e2e8f0;">{{ $numeroDossier ?? 'En cours d\'attribution' }}</td></tr>
                 <tr><td style="padding:10px 14px;color:#64748b;border-bottom:1px solid #e2e8f0;">Formation</td><td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;">{{ $formation }}</td></tr>
+                @if ($session)<tr><td style="padding:10px 14px;color:#64748b;border-bottom:1px solid #e2e8f0;">{{ $libelleSession }}</td><td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;">{{ $session }}</td></tr>@endif
                 <tr><td style="padding:10px 14px;color:#64748b;">Statut</td><td style="padding:10px 14px;font-weight:bold;color:#1e3a8a;">{{ $statut }}</td></tr>
             </table>
 

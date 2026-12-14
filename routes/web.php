@@ -124,3 +124,49 @@ Route::middleware(['auth', 'can:candidatures.voir'])->prefix('admin')->name('adm
     Route::post('emails/{emailLog}/reessayer', [\App\Http\Controllers\Admin\EmailLogController::class, 'reessayer'])
         ->middleware('can:candidatures.decider')->name('emails.reessayer');
 });
+
+Route::get('/entreprises', [\App\Http\Controllers\EntrepriseController::class, 'index'])->name('entreprises');
+Route::post('/entreprises', [\App\Http\Controllers\EntrepriseController::class, 'envoyer'])
+    ->middleware('throttle:5,1')->name('entreprises.envoyer');
+
+Route::middleware(['auth', 'can:entreprises.gerer'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('entreprises', [\App\Http\Controllers\Admin\DemandeEntrepriseController::class, 'index'])->name('entreprises.index');
+    Route::get('entreprises/{demande}', [\App\Http\Controllers\Admin\DemandeEntrepriseController::class, 'show'])->name('entreprises.show');
+    Route::put('entreprises/{demande}', [\App\Http\Controllers\Admin\DemandeEntrepriseController::class, 'update'])->name('entreprises.update');
+});
+
+Route::middleware(['auth', 'can:sessions.gerer'])->prefix('admin')->name('admin.')->group(function () {
+    $c = \App\Http\Controllers\Admin\SeanceController::class;
+    Route::get('sessions/{session}/seances', [$c, 'index'])->name('sessions.seances');
+    Route::post('sessions/{session}/seances', [$c, 'store'])->name('seances.store');
+    Route::post('sessions/{session}/seances/generer', [$c, 'generer'])->name('seances.generer');
+    Route::delete('sessions/{session}/seances/{seance}', [$c, 'destroy'])->name('seances.destroy');
+});
+
+Route::get('/mentions-legales', [\App\Http\Controllers\LegalController::class, 'mentions'])->name('legal.mentions');
+Route::get('/confidentialite', [\App\Http\Controllers\LegalController::class, 'confidentialite'])->name('legal.confidentialite');
+
+Route::middleware(['auth', 'can:utilisateurs.gerer'])->prefix('admin')->name('admin.')->group(function () {
+    $c = \App\Http\Controllers\Admin\UtilisateurController::class;
+    Route::get('utilisateurs', [$c, 'index'])->name('utilisateurs.index');
+    Route::get('utilisateurs/creer', [$c, 'create'])->name('utilisateurs.create');
+    Route::post('utilisateurs', [$c, 'store'])->name('utilisateurs.store');
+    Route::get('utilisateurs/{utilisateur}', [$c, 'show'])->name('utilisateurs.show');
+    Route::put('utilisateurs/{utilisateur}', [$c, 'update'])->name('utilisateurs.update');
+    Route::put('utilisateurs/{utilisateur}/roles', [$c, 'roles'])->name('utilisateurs.roles');
+    Route::patch('utilisateurs/{utilisateur}/statut', [$c, 'statut'])->name('utilisateurs.statut');
+    Route::post('utilisateurs/{utilisateur}/reinitialiser', [$c, 'reinitialiser'])->name('utilisateurs.reinitialiser');
+    Route::post('utilisateurs/{utilisateur}/anonymiser', [$c, 'anonymiser'])->name('utilisateurs.anonymiser');
+});
+
+Route::get('/documents', [\App\Http\Controllers\DocumentController::class, 'index'])->name('documents.index');
+Route::get('/documents/{document}/telecharger', [\App\Http\Controllers\DocumentController::class, 'telecharger'])->name('documents.telecharger');
+
+Route::middleware(['auth', 'can:contenus.gerer'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('contenus', [\App\Http\Controllers\Admin\ContenuController::class, 'edit'])->name('contenus.edit');
+    Route::put('contenus', [\App\Http\Controllers\Admin\ContenuController::class, 'update'])->name('contenus.update');
+    Route::resource('partenaires', \App\Http\Controllers\Admin\PartenaireController::class)
+        ->parameters(['partenaires' => 'partenaire'])->except(['show', 'create']);
+    Route::resource('documents', \App\Http\Controllers\Admin\DocumentPublicController::class)
+        ->parameters(['documents' => 'document'])->only(['index', 'store', 'update', 'destroy']);
+});

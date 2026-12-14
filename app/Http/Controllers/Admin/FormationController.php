@@ -8,6 +8,7 @@ use App\Models\Categorie;
 use App\Models\Formation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -42,7 +43,12 @@ class FormationController extends Controller
 
     public function store(FormationRequest $request): RedirectResponse
     {
-        $formation = Formation::create($request->validated() + [
+        $donnees = collect($request->validated())->except(['image', 'supprimer_image'])->all();
+        if ($request->hasFile('image')) {
+            $donnees['image'] = $request->file('image')->store('formations', 'public');
+        }
+
+        $formation = Formation::create($donnees + [
             'slug' => $this->slugUnique($request->input('titre')),
             'statut' => 'brouillon',
         ]);
@@ -62,7 +68,17 @@ class FormationController extends Controller
     public function update(FormationRequest $request, Formation $formation): RedirectResponse
     {
         // Le slug (adresse publique) reste stable même si le titre change.
-        $formation->update($request->validated());
+        $donnees = collect($request->validated())->except(['image', 'supprimer_image'])->all();
+
+        if ($request->hasFile('image')) {
+            $this->supprimerImage($formation);
+            $donnees['image'] = $request->file('image')->store('formations', 'public');
+        } elseif ($request->boolean('supprimer_image')) {
+            $this->supprimerImage($formation);
+            $donnees['image'] = null;
+        }
+
+        $formation->update($donnees);
 
         return redirect()->route('admin.formations.edit', $formation)->with('succes', 'Formation enregistrée.');
     }
@@ -76,9 +92,20 @@ class FormationController extends Controller
             return back()->withErrors(['statut' => 'Ajoutez une description avant de publier cette formation.']);
         }
 
+        if ($donnees['statut'] === 'publiee' && (int) $formation->duree_heures < 1) {
+            return back()->withErrors(['statut' => 'Renseignez la durée de la formation (en heures) avant de la publier.']);
+        }
+
         $formation->update(['statut' => $donnees['statut']]);
 
         return back()->with('succes', 'Statut mis à jour.');
+    }
+
+    private function supprimerImage(Formation $formation): void
+    {
+        if ($formation->image) {
+            Storage::disk('public')->delete($formation->image);
+        }
     }
 
     private function slugUnique(string $titre): string

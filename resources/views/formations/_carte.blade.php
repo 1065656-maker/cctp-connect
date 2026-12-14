@@ -1,5 +1,8 @@
 @php $session = $formation->prochaineSession; @endphp
 <article class="flex flex-col rounded-lg bg-white p-5 shadow-sm {{ $formation->mise_en_avant ? 'ring-2 ring-blue-200' : '' }}">
+    @if ($formation->urlImage())
+        <img src="{{ $formation->urlImage() }}" alt="" class="-mx-5 -mt-5 mb-4 h-36 w-[calc(100%+2.5rem)] max-w-none rounded-t-lg object-cover">
+    @endif
     <div class="flex items-center justify-between gap-2">
         <span class="text-xs font-semibold uppercase tracking-wide text-blue-700">{{ $formation->categorie->nom }}</span>
         @if ($formation->mise_en_avant)

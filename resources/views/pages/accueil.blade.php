@@ -157,6 +157,25 @@
         </section>
     @endif
 
+    {{-- Partenaires institutionnels : uniquement ceux saisis dans l'administration --}}
+    @if ($partenaires->isNotEmpty())
+        <section class="mt-12">
+            <h2 class="text-2xl font-bold text-blue-900">Partenaires institutionnels</h2>
+            <div class="mt-4 flex flex-wrap items-center gap-4">
+                @foreach ($partenaires as $partenaire)
+                    @php $contenu = $partenaire->urlLogo()
+                        ? '<img src="'.e($partenaire->urlLogo()).'" alt="'.e($partenaire->nom).'" class="max-h-14 max-w-[9rem] object-contain">'
+                        : '<span class="font-medium text-slate-700">'.e($partenaire->nom).'</span>'; @endphp
+                    @if ($partenaire->url)
+                        <a href="{{ $partenaire->url }}" target="_blank" rel="noopener noreferrer" title="{{ $partenaire->nom }}" class="flex items-center rounded-lg bg-white px-4 py-3 shadow-sm hover:shadow">{!! $contenu !!}</a>
+                    @else
+                        <span title="{{ $partenaire->nom }}" class="flex items-center rounded-lg bg-white px-4 py-3 shadow-sm">{!! $contenu !!}</span>
+                    @endif
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     {{-- Contact --}}
     <section class="mt-12 rounded-lg bg-white p-6 shadow-sm">
         <h2 class="text-2xl font-bold text-blue-900">Nous contacter</h2>

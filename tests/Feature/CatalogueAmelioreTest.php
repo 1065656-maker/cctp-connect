@@ -121,7 +121,7 @@ class CatalogueAmelioreTest extends TestCase
         $this->seed(RoleSeeder::class);
         $gestionnaire = User::factory()->create(['statut' => 'actif']);
         $gestionnaire->roles()->attach(Role::where('code', 'gestionnaire')->value('id'));
-        $donnees = ['categorie_id' => $this->info->id, 'titre' => 'Nouvelle formation', 'public_cible' => 'tous'];
+        $donnees = ['categorie_id' => $this->info->id, 'titre' => 'Nouvelle formation', 'public_cible' => 'tous', 'duree_heures' => 20];
 
         $this->actingAs($gestionnaire)->post('/admin/formations', $donnees + ['niveau' => 'avance', 'mise_en_avant' => '1'])->assertSessionHasNoErrors();
         $f = Formation::first();

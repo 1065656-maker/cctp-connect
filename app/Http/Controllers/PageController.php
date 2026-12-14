@@ -6,6 +6,7 @@ use App\Models\Actualite;
 use App\Models\Categorie;
 use App\Models\Formation;
 use App\Models\MessageContact;
+use App\Models\Partenaire;
 use App\Models\SessionFormation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,6 +31,7 @@ class PageController extends Controller
                 ->whereHas('formation', fn ($f) => $f->publiee())
                 ->with(['formation', 'salle'])->orderBy('date_debut')->take(4)->get(),
             'actualites' => Actualite::publiee()->orderByDesc('publiee_le')->take(3)->get(),
+            'partenaires' => Partenaire::where('actif', true)->orderBy('ordre')->orderBy('nom')->get(),
         ]);
     }
 

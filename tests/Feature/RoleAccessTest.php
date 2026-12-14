@@ -50,7 +50,9 @@ class RoleAccessTest extends TestCase
 
     public function test_compte_desactive_est_refuse(): void
     {
-        $this->actingAs($this->userWithRole('admin', 'desactive'))->get('/_test/admin')->assertForbidden();
+        // Un compte désactivé est déconnecté dès la requête (middleware) : il est renvoyé vers la connexion
+        $this->actingAs($this->userWithRole('admin', 'desactive'))->get('/_test/admin')->assertRedirect('/login');
+        $this->assertGuest();
     }
 
     public function test_permission_serveur_via_gate(): void
