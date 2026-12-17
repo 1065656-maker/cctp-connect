@@ -7,6 +7,7 @@ use App\Models\Annonce;
 use App\Models\Formateur;
 use App\Models\Inscription;
 use App\Models\LogActivite;
+use App\Models\Seance;
 use App\Models\SessionFormation;
 use App\Models\SupportPedagogique;
 use Illuminate\Http\RedirectResponse;
@@ -39,6 +40,7 @@ class SessionController extends Controller
             'session' => $session->load('formation', 'salle'),
             'participants' => Inscription::with('user')->where('session_id', $session->id)->where('statut', 'confirmee')->get(),
             'supports' => SupportPedagogique::where('session_id', $session->id)->latest()->get(),
+            'seances' => Seance::where('session_id', $session->id)->orderBy('date')->orderBy('heure_debut')->get(),
             'annonces' => Annonce::where('session_id', $session->id)->latest()->get(),
         ]);
     }

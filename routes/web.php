@@ -170,3 +170,23 @@ Route::middleware(['auth', 'can:contenus.gerer'])->prefix('admin')->name('admin.
     Route::resource('documents', \App\Http\Controllers\Admin\DocumentPublicController::class)
         ->parameters(['documents' => 'document'])->only(['index', 'store', 'update', 'destroy']);
 });
+
+Route::middleware('auth')->group(function () {
+    Route::get('/mon-emploi-du-temps', [\App\Http\Controllers\EmploiDuTempsController::class, 'index'])->name('emploi-du-temps');
+    Route::get('/mon-emploi-du-temps/agenda.ics', [\App\Http\Controllers\EmploiDuTempsController::class, 'ics'])->name('emploi-du-temps.ics');
+});
+
+Route::middleware(['auth', 'role:formateur'])->prefix('formateur')->name('formateur.')->group(function () {
+    Route::get('emploi-du-temps', [\App\Http\Controllers\Formateur\EmploiDuTempsController::class, 'index'])->name('emploi-du-temps');
+    Route::get('emploi-du-temps/agenda.ics', [\App\Http\Controllers\Formateur\EmploiDuTempsController::class, 'ics'])->name('emploi-du-temps.ics');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/mon-emploi-du-temps', [\App\Http\Controllers\EmploiDuTempsController::class, 'index'])->name('emploi-du-temps');
+    Route::get('/mon-emploi-du-temps/agenda.ics', [\App\Http\Controllers\EmploiDuTempsController::class, 'ics'])->name('emploi-du-temps.ics');
+});
+
+Route::middleware(['auth', 'role:formateur'])->prefix('formateur')->name('formateur.')->group(function () {
+    Route::get('emploi-du-temps', [\App\Http\Controllers\Formateur\EmploiDuTempsController::class, 'index'])->name('emploi-du-temps');
+    Route::get('emploi-du-temps/agenda.ics', [\App\Http\Controllers\Formateur\EmploiDuTempsController::class, 'ics'])->name('emploi-du-temps.ics');
+});

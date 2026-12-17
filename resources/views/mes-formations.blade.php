@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-xl font-semibold leading-tight text-gray-800">Mes formations</h2>
+        <h2 class="text-xl font-semibold leading-tight text-gray-800">Mes formations · <a href="{{ route('emploi-du-temps') }}" class="text-base font-normal text-blue-900 hover:underline">Mon emploi du temps</a></h2>
     </x-slot>
 
     <div class="py-8">

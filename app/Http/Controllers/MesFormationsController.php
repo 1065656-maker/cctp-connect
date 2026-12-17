@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Annonce;
 use App\Models\Inscription;
+use App\Models\Seance;
 use App\Models\SessionFormation;
 use App\Models\SupportPedagogique;
 use Illuminate\Support\Facades\Gate;
@@ -31,6 +32,7 @@ class MesFormationsController extends Controller
             'session' => $session->load('formation', 'salle'),
             'annonces' => Annonce::where('session_id', $session->id)->latest()->get(),
             'supports' => SupportPedagogique::where('session_id', $session->id)->latest()->get(),
+            'seances' => Seance::where('session_id', $session->id)->orderBy('date')->orderBy('heure_debut')->get(),
         ]);
     }
 }

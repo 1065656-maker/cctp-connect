@@ -11,6 +11,17 @@
             </section>
 
             <section class="rounded-lg bg-white p-6 shadow-sm">
+                <h3 class="font-semibold text-gray-900">Calendrier des séances</h3>
+                <ul class="mt-3 divide-y divide-gray-100 text-sm">
+                    @forelse ($seances as $seance)
+                        <li class="py-2">{{ $seance->jour()->format('d/m/Y') }} · {{ $seance->plage() }} ({{ \App\Models\Seance::formaterMinutes($seance->duree_minutes) }}){{ $seance->theme ? ' : '.$seance->theme : '' }}</li>
+                    @empty
+                        <li class="py-2 text-gray-500">Aucune séance programmée pour le moment. La session a lieu du {{ $session->date_debut->format('d/m/Y') }} au {{ $session->date_fin->format('d/m/Y') }}.</li>
+                    @endforelse
+                </ul>
+            </section>
+
+            <section class="rounded-lg bg-white p-6 shadow-sm">
                 <h3 class="font-semibold text-gray-900">Annonces du formateur</h3>
                 @forelse ($annonces as $annonce)
                     <article class="mt-3 border-l-4 border-blue-900 pl-4">

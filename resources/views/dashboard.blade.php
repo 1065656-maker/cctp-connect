@@ -36,9 +36,11 @@
                 <a href="{{ route('candidatures.index') }}" class="block text-blue-900 hover:underline">Mes candidatures →</a>
                 @if (\App\Models\Inscription::where('user_id', auth()->id())->where('statut', 'confirmee')->exists())
                     <a href="{{ route('mes-formations') }}" class="mt-2 block text-blue-900 hover:underline">Mes formations →</a>
+                    <a href="{{ route('emploi-du-temps') }}" class="mt-2 block text-blue-900 hover:underline">Mon emploi du temps →</a>
                 @endif
                 @if (\App\Models\Formateur::where('user_id', auth()->id())->exists())
                     <a href="{{ route('formateur.sessions.index') }}" class="mt-2 block text-blue-900 hover:underline">Espace formateur : mes sessions →</a>
+                    <a href="{{ route('formateur.emploi-du-temps') }}" class="mt-2 block text-blue-900 hover:underline">Espace formateur : mon emploi du temps →</a>
                 @endif
                 <a href="{{ route('formations.index') }}" class="mt-2 block text-blue-900 hover:underline">Consulter le catalogue des formations →</a>
             </div>

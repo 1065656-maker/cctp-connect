@@ -34,7 +34,7 @@ class AccueilTest extends TestCase
         ], $extra));
     }
 
-    private function session(Formation $f, string $salle, array $extra = []): SessionFormation
+    private function creerSession(Formation $f, string $salle, array $extra = []): SessionFormation
     {
         return SessionFormation::create(array_merge([
             'formation_id' => $f->id, 'salle_id' => Salle::create(['nom' => $salle, 'capacite' => 30])->id,
@@ -49,7 +49,7 @@ class AccueilTest extends TestCase
             ->assertSee('action="'.route('formations.index').'"', false)
             ->assertSee('name="q"', false)
             ->assertSee('name="categorie"', false)
-            ->assertSee('Découvrir nos formations')->assertSee("S'inscrire à une formation", false); // texte littéral de la vue : non échappé
+            ->assertSee('Découvrir nos formations')->assertSee("S'inscrire à une formation", false);
     }
 
     public function test_les_domaines_affichent_le_nombre_de_formations_publiees(): void
@@ -82,10 +82,10 @@ class AccueilTest extends TestCase
     {
         $publiee = $this->formation('Formation publiee');
         $brouillon = $this->formation('Formation brouillon', ['statut' => 'brouillon']);
-        $this->session($publiee, 'Salle Alpha');
-        $this->session($publiee, 'Salle Beta', ['statut' => 'planifiee']);
-        $this->session($publiee, 'Salle Gamma', ['date_debut' => now()->subDays(3), 'date_fin' => now()->subDays(3)->addHours(3)]);
-        $this->session($brouillon, 'Salle Delta');
+        $this->creerSession($publiee, 'Salle Alpha');
+        $this->creerSession($publiee, 'Salle Beta', ['statut' => 'planifiee']);
+        $this->creerSession($publiee, 'Salle Gamma', ['date_debut' => now()->subDays(3), 'date_fin' => now()->subDays(3)->addHours(3)]);
+        $this->creerSession($brouillon, 'Salle Delta');
 
         $this->get('/')->assertOk()->assertSee('Salle Alpha')
             ->assertDontSee('Salle Beta')->assertDontSee('Salle Gamma')->assertDontSee('Salle Delta');
