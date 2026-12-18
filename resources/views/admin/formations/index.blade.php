@@ -53,10 +53,11 @@
                                             'archivee' => ['Archiver', null],
                                         ] as $cible => [$libelle, $seulementDepuis])
                                             @if ($formation->statut !== $cible && ($seulementDepuis === null ? $formation->statut !== 'archivee' : $formation->statut === $seulementDepuis || ($cible === 'publiee' && $formation->statut === 'archivee')))
-                                                <form method="POST" action="{{ route('admin.formations.statut', $formation) }}">
+                                                <form method="POST" action="{{ route('admin.formations.statut', $formation) }}"
+                                                      @if ($cible === 'archivee') data-confirmer="Archiver « {{ $formation->titre }} » ? Elle ne sera plus visible dans le catalogue." @endif>
                                                     @csrf @method('PATCH')
                                                     <input type="hidden" name="statut" value="{{ $cible }}">
-                                                    <button class="text-gray-700 hover:underline">{{ $libelle }}</button>
+                                                    <button class="font-semibold {{ $cible === 'archivee' ? 'text-red-600' : ($cible === 'publiee' ? 'text-emerald-700' : 'text-gray-700') }} hover:underline">{{ $libelle }}</button>
                                                 </form>
                                             @endif
                                         @endforeach

@@ -1,77 +1,203 @@
+/* Police auto-hébergée : aucun appel à un service tiers (performance + RGPD) */
+@import '@fontsource-variable/manrope';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* CCTP CONNECT — identité visuelle premium */
-:root {
-    --cctp-navy: #101f3b;
-    --cctp-blue: #173d68;
-    --cctp-gold: #d7b978;
-    --cctp-ivory: #f5f7fa;
-    --cctp-ink: #263449;
-    --cctp-muted: #64748b;
-    --cctp-border: #e5eaf1;
-    --cctp-white: #ffffff;
-    --cctp-shadow: 0 18px 50px rgba(16, 31, 59, .08);
+/* ==========================================================================
+   CCTP CONNECT — socle visuel
+   Couleurs : voir tailwind.config.js (marque = bleu nuit, or = accent).
+   ========================================================================== */
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        @apply bg-slate-50 font-sans text-slate-700 antialiased;
+        font-feature-settings: 'cv11', 'ss01';
+    }
+
+    h1, h2, h3, h4 {
+        @apply text-marque-900;
+        letter-spacing: -0.02em;
+    }
+
+    ::selection {
+        @apply bg-or-200 text-marque-900;
+    }
+
+    /* Focus clavier toujours visible, discret à la souris */
+    :focus-visible {
+        @apply outline-none ring-2 ring-or-400 ring-offset-2 ring-offset-white;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    /* Champs : coins, bordure et focus cohérents partout (y compris dans les vues admin) */
+    [type='text'], [type='email'], [type='url'], [type='password'], [type='number'], [type='date'],
+    [type='datetime-local'], [type='month'], [type='search'], [type='tel'], [type='time'], [type='week'],
+    textarea, select {
+        @apply rounded-lg border-slate-300 bg-white text-slate-800 shadow-sm transition placeholder:text-slate-400;
+    }
+
+    [type='text']:focus, [type='email']:focus, [type='url']:focus, [type='password']:focus, [type='number']:focus,
+    [type='date']:focus, [type='datetime-local']:focus, [type='search']:focus, [type='tel']:focus, [type='time']:focus,
+    textarea:focus, select:focus {
+        @apply border-marque-500 ring-4 ring-marque-100;
+    }
+
+    [type='checkbox'], [type='radio'] {
+        @apply border-slate-300 text-marque-800 focus:ring-marque-500;
+    }
+
+    [type='checkbox'] {
+        @apply rounded;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after {
+            animation-duration: .01ms !important;
+            transition-duration: .01ms !important;
+        }
+    }
 }
 
-html { scroll-behavior: smooth; }
-body {
-    color: var(--cctp-ink);
-    background: var(--cctp-ivory);
-    font-family: "Manrope", "Figtree", ui-sans-serif, system-ui, sans-serif;
-    -webkit-font-smoothing: antialiased;
-}
-::selection { color: var(--cctp-navy); background: rgba(215, 185, 120, .35); }
+@layer components {
+    /* --- Mise en page ---------------------------------------------------- */
+    .conteneur {
+        @apply mx-auto w-full max-w-site px-4 sm:px-6 lg:px-8;
+    }
 
-.cctp-page { min-height: 100vh; background: var(--cctp-ivory); }
-.cctp-container { width: min(100% - 2rem,  1280px); margin-inline: auto; }
-@media (min-width: 640px) { .cctp-container { width: min(100% - 3rem,  1280px); } }
-.cctp-public-header {
-    position: relative; z-index: 30; color: white;
-    background: linear-gradient(115deg, var(--cctp-navy), #18385e);
-    box-shadow: 0 8px 30px rgba(16, 31, 59, .12);
+    .lien-evitement {
+        @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-marque-900 focus:shadow-lg;
+    }
+
+    /* --- Typographie ----------------------------------------------------- */
+    .surtitre {
+        @apply text-xs font-bold uppercase tracking-[0.16em] text-or-600;
+    }
+
+    .titre-section {
+        @apply text-2xl font-extrabold tracking-tight text-marque-900 sm:text-3xl;
+    }
+
+    .lien {
+        @apply font-semibold text-marque-800 underline decoration-marque-200 decoration-2 underline-offset-4 transition hover:decoration-or-400;
+    }
+
+    .lien-fleche {
+        @apply inline-flex items-center gap-1 text-sm font-semibold text-marque-800 transition hover:gap-2 hover:text-marque-950;
+    }
+
+    /* --- Boutons --------------------------------------------------------- */
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .btn-primaire {
+        @apply btn bg-marque-900 text-white shadow-sm hover:bg-marque-800 active:bg-marque-950;
+    }
+
+    .btn-accent {
+        @apply btn bg-or-300 text-marque-950 shadow-sm hover:bg-or-200;
+    }
+
+    .btn-secondaire {
+        @apply btn border border-slate-300 bg-white text-marque-900 shadow-sm hover:border-marque-300 hover:bg-marque-50;
+    }
+
+    .btn-fantome {
+        @apply btn text-marque-800 hover:bg-marque-50;
+    }
+
+    .btn-clair {
+        @apply btn border border-white/30 text-white hover:border-or-300 hover:text-or-200;
+    }
+
+    .btn-danger {
+        @apply btn bg-red-600 text-white shadow-sm hover:bg-red-500;
+    }
+
+    /* Tailles : déclarées après les variantes pour l'emporter sur leur padding */
+    .btn-lg {
+        @apply px-6 py-3 text-base;
+    }
+
+    .btn-sm {
+        @apply px-3 py-1.5 text-xs;
+    }
+
+    /* --- Surfaces -------------------------------------------------------- */
+    .carte {
+        @apply rounded-2xl border border-slate-200/80 bg-white shadow-carte;
+    }
+
+    .carte-interactive {
+        @apply carte transition duration-200 hover:-translate-y-0.5 hover:border-marque-200 hover:shadow-carte-hover;
+    }
+
+    .vide {
+        @apply rounded-2xl border border-dashed border-slate-300 bg-white/60 p-8 text-center text-sm text-slate-500;
+    }
+
+    /* --- Pastilles ------------------------------------------------------- */
+    .pastille {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+    }
+
+    .etiquette {
+        @apply inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600;
+    }
+
+    /* --- Formulaires ----------------------------------------------------- */
+    .champ-label {
+        @apply mb-1.5 block text-sm font-semibold text-slate-700;
+    }
+
+    .champ-aide {
+        @apply mt-1.5 text-xs text-slate-500;
+    }
+
+    /* --- Navigation ------------------------------------------------------ */
+    .nav-public {
+        @apply relative rounded-md px-3 py-2 text-sm font-semibold text-white/80 transition hover:text-white;
+    }
+
+    .nav-public[aria-current='page'] {
+        @apply text-white after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:rounded-full after:bg-or-300;
+    }
+
+    .nav-mobile {
+        @apply block rounded-lg px-3 py-2.5 text-base font-semibold text-white/85 hover:bg-white/10 hover:text-white;
+    }
+
+    .nav-mobile[aria-current='page'] {
+        @apply bg-white/10 text-or-200;
+    }
+
+    /* --- Pagination Laravel (vue par défaut) ---------------------------- */
+    nav[role='navigation'] span[aria-current='page'] > span {
+        @apply border-marque-900 bg-marque-900 text-white;
+    }
 }
-.cctp-brand { display: inline-flex; align-items: center; gap: .75rem; color: inherit; text-decoration: none; }
-.cctp-brand-name { display: block; font-size: .96rem; font-weight: 800; letter-spacing: .11em; line-height: 1.15; }
-.cctp-brand-subtitle { display: block; margin-top: .22rem; color: var(--cctp-gold); font-size: .61rem; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; }
-.cctp-nav-link {
-    color: rgba(255,255,255,.82); font-size: .84rem; font-weight: 650;
-    text-decoration: none; transition: color .18s ease;
+
+@layer utilities {
+    .fond-motif {
+        background-image:
+            radial-gradient(circle at 85% 15%, rgba(220, 189, 123, .22), transparent 40%),
+            radial-gradient(circle at 10% 90%, rgba(75, 106, 156, .45), transparent 45%),
+            linear-gradient(135deg, #0a1428 0%, #101f3b 45%, #1b3560 100%);
+    }
+
+    .grille-points {
+        background-image: radial-gradient(rgba(255, 255, 255, .09) 1px, transparent 1px);
+        background-size: 22px 22px;
+    }
 }
-.cctp-nav-link:hover, .cctp-nav-link:focus-visible { color: var(--cctp-gold); }
-.cctp-main { min-height: 55vh; }
-.cctp-main-inner { width: min(100% - 2rem,  1280px); margin-inline: auto; padding-block: 2.5rem 4rem; }
-@media (min-width: 640px) { .cctp-main-inner { width: min(100% - 3rem,  1280px); padding-block: 3.5rem 5rem; } }
-.cctp-footer { color: #dbe4f0; background: #0b172b; }
-.cctp-footer a { color: #dbe4f0; text-decoration: none; }
-.cctp-footer a:hover { color: var(--cctp-gold); }
-.cctp-footer-title { color: white; font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-.cctp-eyebrow { color: #987b3f; font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
-.cctp-heading { color: var(--cctp-navy); font-weight: 800; letter-spacing: -.035em; }
-.cctp-card {
-    border: 1px solid var(--cctp-border); border-radius: 1.15rem;
-    background: white; box-shadow: 0 8px 28px rgba(16,31,59,.045);
-}
-.cctp-button-primary {
-    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-    border: 1px solid var(--cctp-navy); border-radius: .7rem;
-    background: var(--cctp-navy); padding: .72rem 1.15rem;
-    color: white; font-size: .88rem; font-weight: 750; text-decoration: none;
-    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
-}
-.cctp-button-primary:hover { transform: translateY(-1px); background: var(--cctp-blue); box-shadow: 0 9px 22px rgba(16,31,59,.18); }
-.cctp-button-light {
-    display: inline-flex; align-items: center; justify-content: center;
-    border: 1px solid rgba(255,255,255,.35); border-radius: .7rem;
-    padding: .7rem 1.1rem; color: white; font-size: .88rem; font-weight: 700; text-decoration: none;
-}
-.cctp-button-light:hover { border-color: var(--cctp-gold); color: var(--cctp-gold); }
-.cctp-app-header { border-bottom: 1px solid var(--cctp-border); background: rgba(255,255,255,.94); box-shadow: 0 5px 24px rgba(16,31,59,.035); }
-.cctp-app-content { min-height: calc(100vh - 4.5rem); }
-.cctp-panel { border: 1px solid var(--cctp-border); border-radius: 1rem; background: white; box-shadow: var(--cctp-shadow); }
-.cctp-input {
-    width: 100%; border: 1px solid #d8e0ea; border-radius: .65rem;
-    background: white; padding: .7rem .85rem; color: var(--cctp-ink);
-}
-.cctp-input:focus { border-color: var(--cctp-blue); outline: 3px solid rgba(23,61,104,.12); }

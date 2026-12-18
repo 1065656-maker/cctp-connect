@@ -50,7 +50,7 @@
                     <article class="mt-4 border-l-4 border-blue-900 pl-4 text-sm">
                         <p class="font-medium">{{ $annonce->titre }} <span class="text-xs font-normal text-gray-400">— {{ $annonce->created_at->format('d/m/Y H:i') }}</span></p>
                         <p class="mt-1 text-gray-700">{!! nl2br(e($annonce->contenu)) !!}</p>
-                        <form method="POST" action="{{ route('formateur.annonces.destroy', [$session, $annonce]) }}" class="mt-1">
+                        <form method="POST" action="{{ route('formateur.annonces.destroy', [$session, $annonce]) }}" class="mt-1" data-confirmer="Supprimer cette annonce ?">
                             @csrf @method('DELETE')
                             <button class="text-xs text-red-600 hover:underline">Supprimer</button>
                         </form>
@@ -71,7 +71,7 @@
                     @foreach ($supports as $support)
                         <li class="flex flex-wrap items-center justify-between gap-2 py-2">
                             <a href="{{ route('supports.telecharger', [$session, $support]) }}" class="text-blue-900 hover:underline">{{ $support->titre }} ({{ $support->nom_original }})</a>
-                            <form method="POST" action="{{ route('formateur.supports.destroy', [$session, $support]) }}">
+                            <form method="POST" action="{{ route('formateur.supports.destroy', [$session, $support]) }}" data-confirmer="Supprimer ce support ?">
                                 @csrf @method('DELETE')
                                 <button class="text-xs text-red-600 hover:underline">Supprimer</button>
                             </form>

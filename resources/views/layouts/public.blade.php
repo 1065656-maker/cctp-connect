@@ -1,69 +1,131 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="scroll-pt-24">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'CCTP CONNECT')</title>
+    <meta name="description" content="@yield('description', config('cctp.slogan'))">
+    <meta name="theme-color" content="#101f3b">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased">
-    <header class="bg-blue-900 text-white">
-        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-            <a href="{{ url('/') }}" class="text-xl font-bold tracking-tight">CCTP CONNECT</a>
-            <nav class="flex flex-wrap items-center gap-5 text-sm">
-                <a href="{{ url('/') }}" class="hover:underline">Accueil</a>
-                <a href="{{ route('apropos') }}" class="hover:underline">À propos</a>
-                <a href="{{ route('formations.index') }}" class="hover:underline">Formations</a>
-                <a href="{{ route('actualites.index') }}" class="hover:underline">Actualités</a>
-                <a href="{{ route('entreprises') }}" class="hover:underline">Entreprises</a>
-                <a href="{{ route('calendrier') }}" class="hover:underline">Calendrier</a>
-                <a href="{{ route('contact') }}" class="hover:underline">Contact</a>
+<body class="flex min-h-screen flex-col">
+    <a href="#contenu" class="lien-evitement">Aller au contenu</a>
+
+    @php
+        $liensPublics = [
+            ['accueil', 'Accueil', url('/'), request()->is('/')],
+            ['formations', 'Formations', route('formations.index'), request()->routeIs('formations.*')],
+            ['calendrier', 'Calendrier', route('calendrier'), request()->routeIs('calendrier')],
+            ['actualites', 'Actualités', route('actualites.index'), request()->routeIs('actualites.*')],
+            ['entreprises', 'Entreprises', route('entreprises'), request()->routeIs('entreprises')],
+            ['apropos', 'À propos', route('apropos'), request()->routeIs('apropos')],
+            ['contact', 'Contact', route('contact'), request()->routeIs('contact')],
+        ];
+    @endphp
+
+    <header x-data="{ menu: false }" @keydown.escape.window="menu = false"
+            class="sticky top-0 z-40 bg-marque-900 text-white shadow-[0_1px_0_rgba(255,255,255,.06)]">
+        <div class="conteneur flex h-16 items-center justify-between gap-4">
+            <a href="{{ url('/') }}" class="rounded-lg" aria-label="CCTP CONNECT, accueil">
+                <x-marque clair />
+            </a>
+
+            <nav class="hidden items-center gap-0.5 lg:flex" aria-label="Navigation principale">
+                @foreach ($liensPublics as [$cle, $libelle, $url, $actif])
+                    <a href="{{ $url }}" class="nav-public" @if ($actif) aria-current="page" @endif>{{ $libelle }}</a>
+                @endforeach
+            </nav>
+
+            <div class="flex items-center gap-2">
                 @auth
-                    <a href="{{ route('dashboard') }}" class="rounded bg-white px-3 py-1.5 font-medium text-blue-900">Mon espace</a>
+                    <a href="{{ route('dashboard') }}" class="btn-accent hidden sm:inline-flex">
+                        <x-icone nom="utilisateur" class="h-4 w-4" /> Mon espace
+                    </a>
                 @else
-                    <a href="{{ route('login') }}" class="hover:underline">Connexion</a>
-                    <a href="{{ route('register') }}" class="rounded bg-white px-3 py-1.5 font-medium text-blue-900">S'inscrire</a>
+                    <a href="{{ route('login') }}" class="btn hidden px-3 text-white/85 hover:text-white sm:inline-flex">Connexion</a>
+                    <a href="{{ route('register') }}" class="btn-accent hidden sm:inline-flex">Créer un compte</a>
                 @endauth
+
+                <button type="button" @click="menu = !menu" class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-white hover:bg-white/10 lg:hidden"
+                        :aria-expanded="menu.toString()" aria-controls="menu-mobile" aria-label="Ouvrir le menu">
+                    <x-icone nom="menu" x-show="!menu" class="h-6 w-6" />
+                    <x-icone nom="croix" x-show="menu" x-cloak class="h-6 w-6" />
+                </button>
+            </div>
+        </div>
+
+        {{-- Menu mobile --}}
+        <div id="menu-mobile" x-show="menu" x-cloak x-transition.opacity.duration.150ms
+             class="border-t border-white/10 bg-marque-900 lg:hidden">
+            <nav class="conteneur space-y-1 py-4" aria-label="Navigation mobile">
+                @foreach ($liensPublics as [$cle, $libelle, $url, $actif])
+                    <a href="{{ $url }}" class="nav-mobile" @if ($actif) aria-current="page" @endif>{{ $libelle }}</a>
+                @endforeach
+                <div class="grid gap-2 border-t border-white/10 pt-4 sm:hidden">
+                    @auth
+                        <a href="{{ route('dashboard') }}" class="btn-accent">Mon espace</a>
+                    @else
+                        <a href="{{ route('register') }}" class="btn-accent">Créer un compte</a>
+                        <a href="{{ route('login') }}" class="btn-clair">Connexion</a>
+                    @endauth
+                </div>
             </nav>
         </div>
     </header>
 
-    <main class="mx-auto max-w-6xl px-4 py-8">
+    @yield('avant-contenu')
+
+    <main id="contenu" tabindex="-1" class="conteneur flex-1 py-10 focus:outline-none sm:py-14">
         @yield('content')
     </main>
 
-    <footer class="mt-12 bg-blue-950 text-blue-100">
-        <div class="mx-auto grid max-w-6xl gap-6 px-4 py-8 text-sm sm:grid-cols-3">
-            <div>
-                <p class="font-semibold text-white">{{ config('cctp.nom') }}</p>
-                <p class="mt-1">{{ config('cctp.rattachement') }}</p>
+    <footer class="fond-motif mt-16 text-slate-300">
+        <div class="conteneur grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-12">
+            <div class="lg:col-span-5">
+                <x-marque clair />
+                <p class="mt-5 max-w-sm text-sm font-semibold text-white">{{ config('cctp.nom') }}</p>
+                <p class="mt-1 max-w-sm text-sm">{{ config('cctp.rattachement') }}</p>
+                <a href="{{ route('formations.index') }}" class="btn-accent mt-6">Explorer le catalogue <x-icone nom="fleche-droite" class="h-4 w-4" /></a>
             </div>
-            <div>
-                <p class="font-semibold text-white">Navigation</p>
-                <ul class="mt-1 space-y-1">
-                    <li><a href="{{ route('formations.index') }}" class="hover:underline">Catalogue des formations</a></li>
-                    <li><a href="{{ route('apropos') }}" class="hover:underline">À propos</a></li>
-                    <li><a href="{{ route('contact') }}" class="hover:underline">Contact</a></li>
-                    <li><a href="{{ route('verification.formulaire') }}" class="hover:underline">Vérifier une attestation</a></li>
-                    <li><a href="{{ route('legal.mentions') }}" class="hover:underline">Mentions légales</a></li>
-                    <li><a href="{{ route('legal.confidentialite') }}" class="hover:underline">Politique de confidentialité</a></li>
+            <div class="lg:col-span-3">
+                <p class="text-xs font-bold uppercase tracking-[0.16em] text-or-300">Se former</p>
+                <ul class="mt-4 space-y-2.5 text-sm">
+                    <li><a href="{{ route('formations.index') }}" class="hover:text-white">Catalogue des formations</a></li>
+                    <li><a href="{{ route('calendrier') }}" class="hover:text-white">Calendrier des sessions</a></li>
+                    <li><a href="{{ route('entreprises') }}" class="hover:text-white">Formations pour les entreprises</a></li>
+                    <li><a href="{{ route('verification.formulaire') }}" class="hover:text-white">Vérifier une attestation</a></li>
                     @if (\App\Models\DocumentPublic::where('actif', true)->exists())
-                        <li><a href="{{ route('documents.index') }}" class="hover:underline">Documents à télécharger</a></li>
+                        <li><a href="{{ route('documents.index') }}" class="hover:text-white">Documents à télécharger</a></li>
                     @endif
                 </ul>
             </div>
-            <div>
-                <p class="font-semibold text-white">Contact</p>
-                <ul class="mt-1 space-y-1">
-                    @if (config('cctp.contact.email')) <li>{{ config('cctp.contact.email') }}</li> @endif
-                    @if (config('cctp.contact.telephone')) <li>{{ config('cctp.contact.telephone') }}</li> @endif
-                    @if (! config('cctp.contact.email') && ! config('cctp.contact.telephone'))
-                        <li>Coordonnées à confirmer par le CCTP</li>
+            <div class="lg:col-span-4">
+                <p class="text-xs font-bold uppercase tracking-[0.16em] text-or-300">Nous joindre</p>
+                <ul class="mt-4 space-y-2.5 text-sm">
+                    @if (config('cctp.contact.email'))
+                        <li class="flex items-center gap-2"><x-icone nom="courrier" class="h-4 w-4 text-or-300" /><a href="mailto:{{ config('cctp.contact.email') }}" class="hover:text-white">{{ config('cctp.contact.email') }}</a></li>
                     @endif
+                    @if (config('cctp.contact.telephone'))
+                        <li class="flex items-center gap-2"><x-icone nom="telephone" class="h-4 w-4 text-or-300" /><a href="tel:{{ preg_replace('/\s+/', '', config('cctp.contact.telephone')) }}" class="hover:text-white">{{ config('cctp.contact.telephone') }}</a></li>
+                    @endif
+                    @if (! config('cctp.contact.email') && ! config('cctp.contact.telephone'))
+                        <li class="text-slate-400">Coordonnées à confirmer par le CCTP</li>
+                    @endif
+                    <li><a href="{{ route('contact') }}" class="hover:text-white">Formulaire de contact</a></li>
+                    <li><a href="{{ route('apropos') }}" class="hover:text-white">À propos du Centre</a></li>
                 </ul>
             </div>
         </div>
-        <p class="border-t border-blue-900 py-3 text-center text-xs text-blue-300">{{ config('cctp.slogan') }}</p>
+        <div class="border-t border-white/10">
+            <div class="conteneur flex flex-col gap-3 py-5 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+                <p>© {{ date('Y') }} CCTP CONNECT · {{ config('cctp.slogan') }}</p>
+                <p class="flex gap-4">
+                    <a href="{{ route('legal.mentions') }}" class="hover:text-white">Mentions légales</a>
+                    <a href="{{ route('legal.confidentialite') }}" class="hover:text-white">Confidentialité</a>
+                </p>
+            </div>
+        </div>
     </footer>
 </body>
 </html>

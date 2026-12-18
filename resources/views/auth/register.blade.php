@@ -1,52 +1,51 @@
 <x-guest-layout>
-    <form method="POST" action="{{ route('register') }}">
+    <x-slot name="titre">Créer un compte</x-slot>
+
+    <h1 class="text-3xl font-extrabold tracking-tight">Créer votre compte</h1>
+    <p class="mt-2 text-sm text-slate-500">Un seul compte pour candidater, suivre vos dossiers et accéder à vos formations.</p>
+
+    <form method="POST" action="{{ route('register') }}" class="mt-8 space-y-5">
         @csrf
 
-        <!-- Prénom -->
+        <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+                <x-input-label for="prenom" value="Prénom" />
+                <x-text-input id="prenom" class="mt-1.5 block w-full" type="text" name="prenom" :value="old('prenom')" required autofocus autocomplete="given-name" />
+                <x-input-error :messages="$errors->get('prenom')" class="mt-2" />
+            </div>
+            <div>
+                <x-input-label for="nom" value="Nom" />
+                <x-text-input id="nom" class="mt-1.5 block w-full" type="text" name="nom" :value="old('nom')" required autocomplete="family-name" />
+                <x-input-error :messages="$errors->get('nom')" class="mt-2" />
+            </div>
+        </div>
+
         <div>
-            <x-input-label for="prenom" value="Prénom" />
-            <x-text-input id="prenom" class="block mt-1 w-full" type="text" name="prenom" :value="old('prenom')" required autofocus autocomplete="given-name" />
-            <x-input-error :messages="$errors->get('prenom')" class="mt-2" />
-        </div>
-
-        <!-- Nom -->
-        <div class="mt-4">
-            <x-input-label for="nom" value="Nom" />
-            <x-text-input id="nom" class="block mt-1 w-full" type="text" name="nom" :value="old('nom')" required autocomplete="family-name" />
-            <x-input-error :messages="$errors->get('nom')" class="mt-2" />
-        </div>
-
-        <!-- Adresse email -->
-        <div class="mt-4">
             <x-input-label for="email" value="Adresse email" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
+            <x-text-input id="email" class="mt-1.5 block w-full" type="email" name="email" :value="old('email')" required autocomplete="username" placeholder="vous@exemple.com" />
+            <p class="champ-aide">Vous y recevrez les nouvelles de votre dossier.</p>
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
-        <!-- Mot de passe -->
-        <div class="mt-4">
+        <div>
             <x-input-label for="password" value="Mot de passe" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
+            <x-champ-mot-de-passe id="password" autocomplete="new-password" />
+            <p class="champ-aide">8 caractères minimum.</p>
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
-        <!-- Confirmation du mot de passe -->
-        <div class="mt-4">
+        <div>
             <x-input-label for="password_confirmation" value="Confirmer le mot de passe" />
-            <x-text-input id="password_confirmation" class="block mt-1 w-full" type="password" name="password_confirmation" required autocomplete="new-password" />
+            <x-champ-mot-de-passe id="password_confirmation" autocomplete="new-password" />
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
-        <p class="mt-4 text-xs text-gray-500">En créant un compte, vous reconnaissez avoir pris connaissance de la <a href="{{ route('legal.confidentialite') }}" target="_blank" class="underline">politique de confidentialité</a>.</p>
+        <p class="text-xs leading-relaxed text-slate-500">En créant un compte, vous reconnaissez avoir pris connaissance de la <a href="{{ route('legal.confidentialite') }}" target="_blank" class="lien">politique de confidentialité</a>.</p>
 
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
-                Déjà inscrit ?
-            </a>
-
-            <x-primary-button class="ms-4">
-                S'inscrire
-            </x-primary-button>
-        </div>
+        <x-primary-button class="btn-lg w-full">Créer mon compte</x-primary-button>
     </form>
+
+    <p class="mt-8 border-t border-slate-100 pt-6 text-center text-sm text-slate-500">
+        Déjà inscrit ? <a href="{{ route('login') }}" class="lien">Se connecter</a>
+    </p>
 </x-guest-layout>

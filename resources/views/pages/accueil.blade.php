@@ -2,129 +2,207 @@
 
 @section('title', 'CCTP CONNECT — '.config('cctp.nom'))
 
-@section('content')
+@section('avant-contenu')
     {{-- Bannière et moteur de recherche --}}
-    <section class="-mx-4 -mt-8 bg-gradient-to-br from-blue-900 to-blue-700 px-4 py-14 text-white sm:rounded-b-xl">
-        <div class="mx-auto max-w-6xl">
-            <p class="text-sm uppercase tracking-widest text-blue-200">{{ config('cctp.rattachement') }}</p>
-            <h1 class="mt-3 max-w-3xl text-3xl font-bold leading-tight sm:text-4xl">{{ config('cctp.nom') }}</h1>
-            <p class="mt-4 max-w-2xl text-lg text-blue-100">{{ config('cctp.slogan') }}</p>
+    <section class="fond-motif relative overflow-hidden text-white">
+        <div class="grille-points pointer-events-none absolute inset-0"></div>
+        <div class="conteneur relative grid gap-12 py-16 sm:py-20 lg:grid-cols-12 lg:items-center lg:py-24">
+            <div class="lg:col-span-7">
+                <p class="surtitre text-or-300">{{ config('cctp.rattachement') }}</p>
+                <h1 class="mt-4 text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">{{ config('cctp.nom') }}</h1>
+                <p class="mt-5 max-w-xl text-lg leading-relaxed text-slate-300">{{ config('cctp.slogan') }}</p>
 
-            <form method="GET" action="{{ route('formations.index') }}" class="mt-8 flex max-w-3xl flex-col gap-2 rounded-lg bg-white p-3 shadow-lg sm:flex-row">
-                <input type="search" name="q" placeholder="Rechercher une formation" aria-label="Rechercher une formation"
-                       class="flex-1 rounded border-slate-300 text-slate-800">
-                <select name="categorie" aria-label="Domaine" class="rounded border-slate-300 text-slate-800">
-                    <option value="">Tous les domaines</option>
-                    @foreach ($categories as $categorie)
-                        <option value="{{ $categorie->slug }}">{{ $categorie->nom }}</option>
-                    @endforeach
-                </select>
-                <button type="submit" class="rounded bg-blue-900 px-6 py-2 font-semibold text-white hover:bg-blue-800">Rechercher</button>
-            </form>
+                <form method="GET" action="{{ route('formations.index') }}" role="search"
+                      class="mt-9 flex max-w-2xl flex-col gap-2 rounded-2xl bg-white p-2 shadow-2xl shadow-black/20 sm:flex-row sm:items-center">
+                    <label class="relative flex-1">
+                        <span class="sr-only">Rechercher une formation</span>
+                        <x-icone nom="recherche" class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+                        <input type="search" name="q" placeholder="Rechercher une formation" aria-label="Rechercher une formation"
+                               class="w-full border-0 py-3 pl-11 shadow-none focus:ring-0">
+                    </label>
+                    <span class="hidden h-8 w-px bg-slate-200 sm:block" aria-hidden="true"></span>
+                    <select name="categorie" aria-label="Domaine" class="border-0 py-3 shadow-none focus:ring-0 sm:w-52">
+                        <option value="">Tous les domaines</option>
+                        @foreach ($categories as $categorie)
+                            <option value="{{ $categorie->slug }}">{{ $categorie->nom }}</option>
+                        @endforeach
+                    </select>
+                    <button type="submit" class="btn-primaire btn-lg">Rechercher</button>
+                </form>
 
-            <div class="mt-6 flex flex-wrap gap-3">
-                <a href="{{ route('formations.index') }}" class="rounded bg-white px-5 py-3 font-semibold text-blue-900 hover:bg-blue-50">Découvrir nos formations</a>
-                <a href="{{ auth()->check() ? route('formations.index') : route('register') }}"
-                   class="rounded border border-white px-5 py-3 font-semibold hover:bg-blue-800">S'inscrire à une formation</a>
+                <div class="mt-6 flex flex-wrap gap-3">
+                    <a href="{{ route('formations.index') }}" class="btn-accent btn-lg">Découvrir nos formations</a>
+                    <a href="{{ auth()->check() ? route('formations.index') : route('register') }}" class="btn-clair btn-lg">S'inscrire à une formation</a>
+                </div>
             </div>
+
+            {{-- Aperçu des prochaines rentrées : donne immédiatement une raison d'agir --}}
+            <aside class="lg:col-span-5" aria-label="Prochaines rentrées">
+                <div class="rounded-3xl border border-white/10 bg-white/[0.06] p-6 backdrop-blur-sm sm:p-7">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-bold text-white">Prochaines rentrées</p>
+                        <a href="{{ route('calendrier') }}" class="text-xs font-semibold text-or-300 hover:text-or-200">Calendrier complet</a>
+                    </div>
+                    <ul class="mt-5 space-y-3">
+                        @forelse ($prochainesSessions->take(3) as $session)
+                            <li>
+                                <a href="{{ route('formations.show', $session->formation->slug) }}" class="group flex items-center gap-4 rounded-2xl bg-white/[0.06] p-3 transition hover:bg-white/[0.12]">
+                                    <span class="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-white text-marque-900">
+                                        <span class="text-lg font-extrabold leading-none">{{ $session->date_debut->format('d') }}</span>
+                                        <span class="mt-0.5 text-[0.65rem] font-bold uppercase tracking-wide text-or-600">{{ $session->date_debut->locale('fr')->isoFormat('MMM') }}</span>
+                                    </span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block truncate text-sm font-semibold text-white">{{ $session->formation->titre }}</span>
+                                        <span class="mt-0.5 block text-xs text-slate-300">{{ $session->placesRestantes() }} place(s) restante(s)</span>
+                                    </span>
+                                    <x-icone nom="fleche-droite" class="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-or-300" />
+                                </a>
+                            </li>
+                        @empty
+                            <li class="rounded-2xl border border-dashed border-white/15 p-5 text-sm text-slate-300">Les prochaines dates seront annoncées ici.</li>
+                        @endforelse
+                    </ul>
+                </div>
+            </aside>
         </div>
     </section>
+@endsection
 
-    {{-- Présentation du Centre --}}
-    <section class="mt-12">
-        <h2 class="text-2xl font-bold text-blue-900">Le Centre</h2>
-        @if (filled(config('cctp.presentation')))
-            <p class="mt-3 max-w-3xl leading-relaxed">{!! nl2br(e(config('cctp.presentation'))) !!}</p>
-        @else
-            <p class="mt-3 rounded border border-dashed border-slate-300 bg-white p-4 text-sm text-slate-500">Texte de présentation à fournir par le CCTP.</p>
-        @endif
-        <a href="{{ route('apropos') }}" class="mt-3 inline-block text-sm font-medium text-blue-900 hover:underline">En savoir plus →</a>
-    </section>
-
+@section('content')
     {{-- Domaines de formation --}}
-    <section class="mt-12">
-        <h2 class="text-2xl font-bold text-blue-900">Domaines de formation</h2>
-        <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <section>
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="surtitre">Explorer</p>
+                <h2 class="titre-section mt-2">Domaines de formation</h2>
+            </div>
+            <a href="{{ route('formations.index') }}" class="lien-fleche">Tout le catalogue <x-icone nom="fleche-droite" class="h-4 w-4" /></a>
+        </div>
+        <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($categories as $categorie)
-                <a href="{{ route('formations.index', ['categorie' => $categorie->slug]) }}" class="flex items-center justify-between rounded-lg bg-white p-4 shadow-sm hover:shadow">
-                    <span class="font-medium text-slate-900">{{ $categorie->nom }}</span>
-                    @if ($categorie->nb_formations > 0)
-                        <span class="rounded-full bg-blue-50 px-2 py-0.5 text-xs text-blue-900">{{ $categorie->nb_formations }}</span>
-                    @endif
+                <a href="{{ route('formations.index', ['categorie' => $categorie->slug]) }}"
+                   class="group flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 transition hover:border-marque-200 hover:shadow-carte">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold {{ $categorie->nb_formations > 0 ? 'bg-marque-900 text-or-200' : 'bg-slate-100 text-slate-400' }}">
+                        {{ mb_strtoupper(mb_substr($categorie->nom, 0, 2)) }}
+                    </span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block font-semibold text-slate-900 group-hover:text-marque-800">{{ $categorie->nom }}</span>
+                        <span class="block text-xs {{ $categorie->nb_formations > 0 ? 'text-slate-500' : 'text-slate-400' }}">
+                            {{ $categorie->nb_formations > 0 ? $categorie->nb_formations.' formation'.($categorie->nb_formations > 1 ? 's' : '') : 'Bientôt disponible' }}
+                        </span>
+                    </span>
+                    <x-icone nom="fleche-droite" class="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-marque-700" />
                 </a>
             @endforeach
         </div>
     </section>
 
     {{-- Formations mises en avant --}}
-    <section class="mt-12">
-        <div class="flex items-end justify-between">
-            <h2 class="text-2xl font-bold text-blue-900">{{ $misesEnAvant->isNotEmpty() ? 'Formations à la une' : 'Dernières formations' }}</h2>
-            <a href="{{ route('formations.index') }}" class="text-sm font-medium text-blue-900 hover:underline">Tout le catalogue →</a>
+    <section class="mt-20">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="surtitre">Catalogue</p>
+                <h2 class="titre-section mt-2">{{ $misesEnAvant->isNotEmpty() ? 'Formations à la une' : 'Dernières formations' }}</h2>
+            </div>
+            <a href="{{ route('formations.index') }}" class="lien-fleche">Voir toutes les formations <x-icone nom="fleche-droite" class="h-4 w-4" /></a>
         </div>
         @php $formationsAccueil = $misesEnAvant->isNotEmpty() ? $misesEnAvant : $dernieresFormations; @endphp
         @if ($formationsAccueil->isEmpty())
-            <p class="mt-4 rounded border border-dashed border-slate-300 bg-white p-4 text-sm text-slate-500">Les formations seront publiées prochainement.</p>
+            <p class="vide mt-8">Les formations seront publiées prochainement.</p>
         @else
-            <div class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($formationsAccueil as $formation) @include('formations._carte') @endforeach
             </div>
         @endif
     </section>
 
     {{-- Prochaines sessions --}}
-    <section class="mt-12">
-        <div class="flex items-end justify-between">
-            <h2 class="text-2xl font-bold text-blue-900">Prochaines sessions</h2>
-            <a href="{{ route('calendrier') }}" class="text-sm font-medium text-blue-900 hover:underline">Voir le calendrier →</a>
+    <section class="mt-20 grid gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-4">
+            <p class="surtitre">Agenda</p>
+            <h2 class="titre-section mt-2">Prochaines sessions</h2>
+            <p class="mt-3 text-slate-500">Les sessions ouvertes aux inscriptions, avec les places encore disponibles.</p>
+            <a href="{{ route('calendrier') }}" class="btn-secondaire mt-6"><x-icone nom="calendrier" class="h-4 w-4" /> Voir le calendrier</a>
         </div>
-        @forelse ($prochainesSessions as $session)
-            <a href="{{ route('formations.show', $session->formation->slug) }}" class="mt-3 block rounded-lg bg-white p-4 shadow-sm hover:shadow">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="font-semibold text-slate-900">{{ $session->formation->titre }}</span>
-                    <span class="text-sm text-slate-500">{{ $session->date_debut->format('d/m/Y H:i') }}</span>
-                </div>
-                <p class="mt-1 text-sm text-slate-500">
-                    @if ($session->salle) Lieu : {{ $session->salle->nom }} · @endif
-                    {{ $session->placesRestantes() }} place(s) restante(s)
-                </p>
-            </a>
-        @empty
-            <p class="mt-4 rounded border border-dashed border-slate-300 bg-white p-4 text-sm text-slate-500">Aucune session ouverte pour le moment.</p>
-        @endforelse
+        <div class="space-y-3 lg:col-span-8">
+            @forelse ($prochainesSessions as $session)
+                @php $places = $session->placesRestantes(); @endphp
+                <a href="{{ route('formations.show', $session->formation->slug) }}" class="carte-interactive flex items-center gap-5 p-4 sm:p-5">
+                    <span class="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-marque-50 text-marque-900">
+                        <span class="text-xl font-extrabold leading-none">{{ $session->date_debut->format('d') }}</span>
+                        <span class="mt-1 text-[0.65rem] font-bold uppercase tracking-wide text-or-600">{{ $session->date_debut->locale('fr')->isoFormat('MMM YYYY') }}</span>
+                    </span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block font-semibold text-slate-900">{{ $session->formation->titre }}</span>
+                        <span class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500">
+                            <span class="inline-flex items-center gap-1.5"><x-icone nom="horloge" class="h-4 w-4" /> {{ $session->date_debut->format('d/m/Y H:i') }}</span>
+                            @if ($session->salle) <span class="inline-flex items-center gap-1.5"><x-icone nom="lieu" class="h-4 w-4" /> Lieu : {{ $session->salle->nom }}</span> @endif
+                        </span>
+                    </span>
+                    <span class="pastille hidden shrink-0 sm:inline-flex {{ $places <= 3 ? 'bg-orange-50 text-orange-700' : 'bg-emerald-50 text-emerald-700' }}">{{ $places }} place(s) restante(s)</span>
+                </a>
+            @empty
+                <p class="vide">Aucune session ouverte pour le moment.</p>
+            @endforelse
+        </div>
     </section>
 
     {{-- Avantages du CCTP : uniquement si le Centre en a fourni (config/accueil.php) --}}
     @if (! empty(config('accueil.avantages')))
-        <section class="mt-12">
-            <h2 class="text-2xl font-bold text-blue-900">Pourquoi choisir le CCTP</h2>
-            <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section class="mt-20">
+            <p class="surtitre">Nos atouts</p>
+            <h2 class="titre-section mt-2">Pourquoi choisir le CCTP</h2>
+            <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach (config('accueil.avantages') as $avantage)
-                    <div class="rounded-lg bg-white p-5 shadow-sm">
-                        <h3 class="font-semibold text-slate-900">{{ $avantage['titre'] }}</h3>
-                        <p class="mt-2 text-sm text-slate-600">{{ $avantage['texte'] }}</p>
+                    <div class="carte p-6">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-or-100 text-or-700"><x-icone nom="coche" /></span>
+                        <h3 class="mt-4 font-bold text-slate-900">{{ $avantage['titre'] }}</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-slate-600">{{ $avantage['texte'] }}</p>
                     </div>
                 @endforeach
             </div>
         </section>
     @endif
 
+    {{-- Présentation du Centre --}}
+    <section class="mt-20 grid gap-8 rounded-3xl bg-white p-8 ring-1 ring-slate-200/80 sm:p-12 lg:grid-cols-12">
+        <div class="lg:col-span-4">
+            <p class="surtitre">Qui sommes-nous</p>
+            <h2 class="titre-section mt-2">Le Centre</h2>
+        </div>
+        <div class="lg:col-span-8">
+            @if (filled(config('cctp.presentation')))
+                <p class="text-lg leading-relaxed text-slate-600">{!! nl2br(e(config('cctp.presentation'))) !!}</p>
+            @else
+                <p class="vide text-left">Texte de présentation à fournir par le CCTP.</p>
+            @endif
+            <a href="{{ route('apropos') }}" class="lien-fleche mt-5">En savoir plus <x-icone nom="fleche-droite" class="h-4 w-4" /></a>
+        </div>
+    </section>
+
     {{-- Actualités --}}
-    <section class="mt-12">
-        <div class="flex items-end justify-between">
-            <h2 class="text-2xl font-bold text-blue-900">Actualités et événements</h2>
-            <a href="{{ route('actualites.index') }}" class="text-sm font-medium text-blue-900 hover:underline">Tout voir →</a>
+    <section class="mt-20">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="surtitre">À la une</p>
+                <h2 class="titre-section mt-2">Actualités et événements</h2>
+            </div>
+            <a href="{{ route('actualites.index') }}" class="lien-fleche">Tout voir <x-icone nom="fleche-droite" class="h-4 w-4" /></a>
         </div>
         @if ($actualites->isEmpty())
-            <p class="mt-4 rounded border border-dashed border-slate-300 bg-white p-4 text-sm text-slate-500">Les actualités du Centre seront publiées prochainement.</p>
+            <p class="vide mt-8">Les actualités du Centre seront publiées prochainement.</p>
         @else
-            <div class="mt-4 grid gap-6 sm:grid-cols-3">
+            <div class="mt-8 grid gap-6 md:grid-cols-3">
                 @foreach ($actualites as $actualite)
-                    <article class="rounded-lg bg-white p-5 shadow-sm">
-                        <span class="text-xs font-semibold uppercase tracking-wide text-blue-700">{{ $actualite->libelleType() }}</span>
-                        <h3 class="mt-2 font-semibold text-slate-900">{{ $actualite->titre }}</h3>
-                        <p class="mt-1 text-xs text-slate-400">{{ $actualite->publiee_le?->format('d/m/Y') }}</p>
-                        <a href="{{ route('actualites.show', $actualite->slug) }}" class="mt-3 inline-block text-sm font-medium text-blue-900 hover:underline">Lire →</a>
+                    <article class="carte-interactive group relative flex flex-col p-6">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="pastille bg-or-100 text-or-700">{{ $actualite->libelleType() }}</span>
+                            <time class="text-xs text-slate-400" datetime="{{ $actualite->publiee_le?->toDateString() }}">{{ $actualite->publiee_le?->format('d/m/Y') }}</time>
+                        </div>
+                        <h3 class="mt-4 flex-1 text-lg font-bold leading-snug text-slate-900 group-hover:text-marque-800">
+                            <a href="{{ route('actualites.show', $actualite->slug) }}" class="after:absolute after:inset-0">{{ $actualite->titre }}</a>
+                        </h3>
+                        <span class="lien-fleche mt-5" aria-hidden="true">Lire <x-icone nom="fleche-droite" class="h-4 w-4" /></span>
                     </article>
                 @endforeach
             </div>
@@ -133,14 +211,16 @@
 
     {{-- Témoignages : uniquement des témoignages authentiques fournis par le Centre --}}
     @if (! empty(config('accueil.temoignages')))
-        <section class="mt-12">
-            <h2 class="text-2xl font-bold text-blue-900">Témoignages</h2>
-            <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section class="mt-20">
+            <p class="surtitre">Ils en parlent</p>
+            <h2 class="titre-section mt-2">Témoignages</h2>
+            <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach (config('accueil.temoignages') as $temoignage)
-                    <blockquote class="rounded-lg bg-white p-5 shadow-sm">
-                        <p class="text-sm italic text-slate-700">« {{ $temoignage['texte'] }} »</p>
-                        <footer class="mt-3 text-sm font-medium text-slate-900">{{ $temoignage['nom'] }}
-                            @if (! empty($temoignage['role'])) <span class="font-normal text-slate-500">— {{ $temoignage['role'] }}</span> @endif
+                    <blockquote class="carte flex flex-col p-6">
+                        <span class="text-4xl font-extrabold leading-none text-or-300" aria-hidden="true">“</span>
+                        <p class="mt-2 flex-1 leading-relaxed text-slate-700">« {{ $temoignage['texte'] }} »</p>
+                        <footer class="mt-5 border-t border-slate-100 pt-4 text-sm font-semibold text-slate-900">{{ $temoignage['nom'] }}
+                            @if (! empty($temoignage['role'])) <span class="block font-normal text-slate-500">{{ $temoignage['role'] }}</span> @endif
                         </footer>
                     </blockquote>
                 @endforeach
@@ -150,26 +230,33 @@
 
     {{-- Entreprises (lien affiché dès que la page existe) --}}
     @if (\Illuminate\Support\Facades\Route::has('entreprises'))
-        <section class="mt-12 rounded-lg bg-blue-900 p-6 text-white">
-            <h2 class="text-xl font-bold">Entreprises et organisations</h2>
-            <p class="mt-1 text-blue-100">Besoin d'une formation adaptée à vos équipes ? Décrivez-nous votre besoin.</p>
-            <a href="{{ route('entreprises') }}" class="mt-4 inline-block rounded bg-white px-5 py-2 font-semibold text-blue-900 hover:bg-blue-50">Demander une formation sur mesure</a>
+        <section class="fond-motif relative mt-20 overflow-hidden rounded-3xl p-8 text-white sm:p-12">
+            <div class="grille-points pointer-events-none absolute inset-0"></div>
+            <div class="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                <div class="max-w-2xl">
+                    <p class="surtitre text-or-300">Entreprises et organisations</p>
+                    <h2 class="mt-3 text-2xl font-extrabold text-white sm:text-3xl">Une formation pensée pour vos équipes</h2>
+                    <p class="mt-3 text-slate-300">Besoin d'une formation adaptée à vos équipes ? Décrivez-nous votre besoin.</p>
+                </div>
+                <a href="{{ route('entreprises') }}" class="btn-accent btn-lg shrink-0">Demander une formation sur mesure</a>
+            </div>
         </section>
     @endif
 
     {{-- Partenaires institutionnels : uniquement ceux saisis dans l'administration --}}
     @if ($partenaires->isNotEmpty())
-        <section class="mt-12">
-            <h2 class="text-2xl font-bold text-blue-900">Partenaires institutionnels</h2>
-            <div class="mt-4 flex flex-wrap items-center gap-4">
+        <section class="mt-20 text-center">
+            <p class="surtitre">Ils nous font confiance</p>
+            <h2 class="titre-section mt-2">Partenaires institutionnels</h2>
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
                 @foreach ($partenaires as $partenaire)
                     @php $contenu = $partenaire->urlLogo()
-                        ? '<img src="'.e($partenaire->urlLogo()).'" alt="'.e($partenaire->nom).'" class="max-h-14 max-w-[9rem] object-contain">'
-                        : '<span class="font-medium text-slate-700">'.e($partenaire->nom).'</span>'; @endphp
+                        ? '<img src="'.e($partenaire->urlLogo()).'" alt="'.e($partenaire->nom).'" class="max-h-12 max-w-[9rem] object-contain grayscale transition group-hover:grayscale-0">'
+                        : '<span class="font-semibold text-slate-700">'.e($partenaire->nom).'</span>'; @endphp
                     @if ($partenaire->url)
-                        <a href="{{ $partenaire->url }}" target="_blank" rel="noopener noreferrer" title="{{ $partenaire->nom }}" class="flex items-center rounded-lg bg-white px-4 py-3 shadow-sm hover:shadow">{!! $contenu !!}</a>
+                        <a href="{{ $partenaire->url }}" target="_blank" rel="noopener noreferrer" title="{{ $partenaire->nom }}" class="group flex h-20 items-center rounded-2xl border border-slate-200/80 bg-white px-6 transition hover:shadow-carte">{!! $contenu !!}</a>
                     @else
-                        <span title="{{ $partenaire->nom }}" class="flex items-center rounded-lg bg-white px-4 py-3 shadow-sm">{!! $contenu !!}</span>
+                        <span title="{{ $partenaire->nom }}" class="group flex h-20 items-center rounded-2xl border border-slate-200/80 bg-white px-6">{!! $contenu !!}</span>
                     @endif
                 @endforeach
             </div>
@@ -177,19 +264,27 @@
     @endif
 
     {{-- Contact --}}
-    <section class="mt-12 rounded-lg bg-white p-6 shadow-sm">
-        <h2 class="text-2xl font-bold text-blue-900">Nous contacter</h2>
-        <dl class="mt-4 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
-            @foreach (['adresse' => 'Adresse', 'telephone' => 'Téléphone', 'email' => 'Email', 'horaires' => "Horaires d'ouverture"] as $cle => $libelle)
-                <div>
-                    <dt class="text-slate-500">{{ $libelle }}</dt>
-                    <dd class="font-medium">
-                        @if (filled(config('cctp.contact.'.$cle))) {!! nl2br(e(config('cctp.contact.'.$cle))) !!}
-                        @else <span class="font-normal text-slate-400">À confirmer par le CCTP</span> @endif
-                    </dd>
+    <section class="mt-20 carte p-8 sm:p-10">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="surtitre">Une question ?</p>
+                <h2 class="titre-section mt-2">Nous contacter</h2>
+            </div>
+            <a href="{{ route('contact') }}" class="btn-primaire"><x-icone nom="courrier" class="h-4 w-4" /> Écrire au Centre</a>
+        </div>
+        <dl class="mt-8 grid gap-6 text-sm sm:grid-cols-2 lg:grid-cols-4">
+            @foreach (['adresse' => ['Adresse', 'lieu'], 'telephone' => ['Téléphone', 'telephone'], 'email' => ['Email', 'courrier'], 'horaires' => ["Horaires d'ouverture", 'horloge']] as $cle => [$libelle, $icone])
+                <div class="flex gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-marque-50 text-marque-800"><x-icone :nom="$icone" class="h-5 w-5" /></span>
+                    <div>
+                        <dt class="text-slate-500">{{ $libelle }}</dt>
+                        <dd class="mt-0.5 font-semibold text-slate-800">
+                            @if (filled(config('cctp.contact.'.$cle))) {!! nl2br(e(config('cctp.contact.'.$cle))) !!}
+                            @else <span class="font-normal text-slate-400">À confirmer par le CCTP</span> @endif
+                        </dd>
+                    </div>
                 </div>
             @endforeach
         </dl>
-        <a href="{{ route('contact') }}" class="mt-4 inline-block rounded bg-blue-900 px-5 py-2 text-sm font-medium text-white hover:bg-blue-800">Écrire au Centre</a>
     </section>
 @endsection
