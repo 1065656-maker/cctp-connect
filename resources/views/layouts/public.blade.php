@@ -7,6 +7,7 @@
     <title>@yield('title', 'CCTP CONNECT')</title>
     <meta name="description" content="@yield('description', config('cctp.slogan'))">
     <meta name="theme-color" content="#101f3b">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-screen flex-col">

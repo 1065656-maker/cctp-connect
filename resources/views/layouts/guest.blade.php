@@ -5,6 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="theme-color" content="#101f3b">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
         <title>{{ isset($titre) ? $titre.' — ' : '' }}CCTP CONNECT</title>
 
@@ -13,11 +14,14 @@
     <body class="bg-white">
         <div class="grid min-h-screen lg:grid-cols-2">
             {{-- Panneau de marque (grand écran) --}}
-            <aside class="fond-motif relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-16">
+            <aside class="fond-motif relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:gap-10 lg:p-12 xl:p-16">
                 <div class="grille-points pointer-events-none absolute inset-0"></div>
                 <a href="{{ url('/') }}" class="relative w-fit rounded-lg"><x-marque clair /></a>
 
                 <div class="relative max-w-md">
+                    <span class="mb-6 inline-flex rounded-3xl bg-white p-3 shadow-2xl shadow-black/30">
+                        <img src="/images/cctp-logo.svg" alt="Logo du CCTP" class="h-20 w-auto">
+                    </span>
                     <p class="surtitre text-or-300">{{ config('cctp.rattachement') }}</p>
                     <p class="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-white xl:text-4xl">
                         Votre parcours de formation, suivi de la candidature à l'attestation.

@@ -169,6 +169,7 @@
         <div class="lg:col-span-4">
             <p class="surtitre">Qui sommes-nous</p>
             <h2 class="titre-section mt-2">Le Centre</h2>
+            <img src="/images/cctp-logo.svg" alt="Logo du CCTP" class="mt-6 h-28 w-auto">
         </div>
         <div class="lg:col-span-8">
             @if (filled(config('cctp.presentation')))

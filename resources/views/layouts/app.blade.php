@@ -5,6 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="theme-color" content="#101f3b">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
         {{-- Titre d'onglet : repris automatiquement de l'en-tête de la page --}}
         <title>{{ isset($header) && filled(trim(strip_tags($header))) ? \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($header))), 60).' — ' : '' }}CCTP CONNECT</title>

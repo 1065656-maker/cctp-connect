@@ -1,7 +1,7 @@
 @props(['clair' => false, 'compact' => false])
 
 <span {{ $attributes->merge(['class' => 'inline-flex items-center gap-3']) }}>
-    <x-application-logo class="h-9 w-9 shrink-0 {{ $clair ? 'ring-1 ring-white/15 rounded-[10px]' : '' }}" />
+    <x-application-logo class="h-11 w-auto shrink-0 {{ $clair ? 'drop-shadow-[0_0_1px_rgba(255,255,255,.6)]' : '' }}" />
     <span class="leading-none">
         <span class="block text-[0.95rem] font-extrabold tracking-[0.12em] {{ $clair ? 'text-white' : 'text-marque-900' }}">CCTP&nbsp;CONNECT</span>
         @unless ($compact)
