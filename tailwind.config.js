@@ -3,36 +3,38 @@ import colors from 'tailwindcss/colors';
 import forms from '@tailwindcss/forms';
 
 /*
- * Identité CCTP : bleu nuit + or.
+ * Identité CCTP : bleu, blanc, rouge (couleurs de l'affiche et du logo).
  * La palette « blue » (et « indigo », utilisée par les composants Breeze) est
  * remplacée par la palette de marque : toutes les vues existantes qui utilisent
  * blue-900, blue-50… adoptent automatiquement l'identité, sans réécriture.
  */
 const marque = {
-    50: '#f3f6fb',
-    100: '#e4eaf4',
-    200: '#c9d5e8',
-    300: '#a0b4d3',
-    400: '#6f8bb8',
-    500: '#4b6a9c',
-    600: '#335183',
-    700: '#233f6c',
-    800: '#183055',
-    900: '#101f3b',
-    950: '#0a1428',
+    50: '#eff5fd',
+    100: '#dce8fa',
+    200: '#bcd2f4',
+    300: '#8db2ea',
+    400: '#5a8bdb',
+    500: '#3569c6',
+    600: '#2456ad',
+    700: '#1d4892',
+    800: '#1a3c78',
+    900: '#153264',
+    950: '#0d2045',
 };
 
+// Accent rouge (variante « bleu, blanc, rouge » d'après l'affiche du CCTP).
+// La clé reste « or » pour ne pas toucher aux vues.
 const or = {
-    50: '#fbf8ef',
-    100: '#f5ecd5',
-    200: '#ebd8ab',
-    300: '#dcbd7b',
-    400: '#cfa65a',
-    500: '#b98d42',
-    600: '#987238',
-    700: '#795a2f',
-    800: '#5e462a',
-    900: '#4a3824',
+    50: '#fff1f2',
+    100: '#ffe1e4',
+    200: '#ffb3ba',
+    300: '#ff8a95',
+    400: '#f0505f',
+    500: '#d92c3d',
+    600: '#c01f30',
+    700: '#9f1826',
+    800: '#831722',
+    900: '#6c1720',
 };
 
 /** @type {import('tailwindcss').Config} */
