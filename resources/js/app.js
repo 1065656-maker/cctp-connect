@@ -12,6 +12,16 @@ if (zonesQr.length > 0) {
     });
 }
 
+// Bannière d'accueil : réseau animé (et photo en parallaxe si elle existe), chargés seulement sur l'accueil
+const toileReseau = document.querySelector('[data-fond-reseau]');
+if (toileReseau) {
+    import('./fond-reseau.js').then(({ demarrerFondReseau, demarrerParallaxe }) => {
+        demarrerFondReseau(toileReseau);
+        const photo = document.querySelector('[data-parallaxe]');
+        if (photo) demarrerParallaxe(photo);
+    });
+}
+
 /*
  * Confirmation avant une action sensible : <form data-confirmer="Supprimer ce document ?">
  * Le message est affiché dans la boîte de dialogue du navigateur.
