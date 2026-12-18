@@ -4,8 +4,15 @@
 
 @section('avant-contenu')
     {{-- Bannière et moteur de recherche --}}
-    <section class="fond-motif relative overflow-hidden text-white">
-        <div class="grille-points pointer-events-none absolute inset-0"></div>
+    <section class="fond-motif relative isolate overflow-hidden text-white" data-banniere>
+        {{-- Photo facultative : déposer public/images/accueil.jpg (une vraie photo du Centre) pour l'afficher --}}
+        @if (file_exists(public_path('images/accueil.jpg')))
+            <img src="/images/accueil.jpg" alt="" data-parallaxe
+                 class="pointer-events-none absolute inset-x-0 -top-[10%] -z-10 h-[120%] w-full object-cover opacity-35 mix-blend-luminosity">
+        @endif
+        {{-- Réseau animé (resources/js/fond-reseau.js) : la couleur des points vient de text-or-300 --}}
+        <canvas data-fond-reseau class="pointer-events-none absolute inset-0 -z-10 h-full w-full text-or-300" aria-hidden="true"></canvas>
+        <div class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-marque-950/80 via-marque-950/30 to-transparent"></div>
         <div class="conteneur relative grid gap-12 py-16 sm:py-20 lg:grid-cols-12 lg:items-center lg:py-24">
             <div class="lg:col-span-7">
                 <p class="surtitre text-or-300">{{ config('cctp.rattachement') }}</p>
