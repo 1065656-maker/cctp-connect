@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'CCTP CONNECT')</title>
     <meta name="description" content="@yield('description', config('cctp.slogan'))">
-    <meta name="theme-color" content="#101f3b">
+    <meta name="theme-color" content="#153264">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

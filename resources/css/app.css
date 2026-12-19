@@ -106,7 +106,7 @@
     }
 
     .btn-accent {
-        @apply btn bg-or-300 text-marque-950 shadow-sm hover:bg-or-200;
+        @apply btn bg-or-600 text-white shadow-sm hover:bg-or-500;
     }
 
     .btn-secondaire {
@@ -191,9 +191,9 @@
 @layer utilities {
     .fond-motif {
         background-image:
-            radial-gradient(circle at 85% 15%, rgba(220, 189, 123, .22), transparent 40%),
-            radial-gradient(circle at 10% 90%, rgba(75, 106, 156, .45), transparent 45%),
-            linear-gradient(135deg, #0a1428 0%, #101f3b 45%, #1b3560 100%);
+            radial-gradient(circle at 88% 12%, rgba(217, 44, 61, .12), transparent 34%),
+            radial-gradient(circle at 8% 92%, rgba(90, 139, 219, .40), transparent 45%),
+            linear-gradient(135deg, #0d2045 0%, #153264 45%, #1d4892 100%);
     }
 
     .grille-points {
