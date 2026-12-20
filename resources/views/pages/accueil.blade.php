@@ -88,17 +88,15 @@
         <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($categories as $categorie)
                 <a href="{{ route('formations.index', ['categorie' => $categorie->slug]) }}"
-                   class="group flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 transition hover:border-marque-200 hover:shadow-carte">
-                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold {{ $categorie->nb_formations > 0 ? 'bg-marque-900 text-or-200' : 'bg-slate-100 text-slate-400' }}">
-                        {{ mb_strtoupper(mb_substr($categorie->nom, 0, 2)) }}
-                    </span>
+                   class="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 transition hover:border-marque-200 hover:shadow-carte">
+                    <x-icone-domaine :slug="$categorie->slug" class="h-10 w-10 text-marque-700 transition duration-200 group-hover:scale-110" />
                     <span class="min-w-0 flex-1">
-                        <span class="block font-semibold text-slate-900 group-hover:text-marque-800">{{ $categorie->nom }}</span>
-                        <span class="block text-xs {{ $categorie->nb_formations > 0 ? 'text-slate-500' : 'text-slate-400' }}">
+                        <span class="block font-semibold leading-snug text-marque-900">{{ $categorie->nom }}</span>
+                        <span class="mt-0.5 block text-sm {{ $categorie->nb_formations > 0 ? 'font-medium text-or-600' : 'text-slate-400' }}">
                             {{ $categorie->nb_formations > 0 ? $categorie->nb_formations.' formation'.($categorie->nb_formations > 1 ? 's' : '') : 'Bientôt disponible' }}
                         </span>
                     </span>
-                    <x-icone nom="fleche-droite" class="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-marque-700" />
+                    <x-icone nom="chevron-droite" class="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-or-600" />
                 </a>
             @endforeach
         </div>
