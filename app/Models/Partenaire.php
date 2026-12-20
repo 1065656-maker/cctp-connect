@@ -16,6 +16,6 @@ class Partenaire extends Model
 
     public function urlLogo(): ?string
     {
-        return $this->logo ? Storage::disk('public')->url($this->logo) : null;
+        return $this->logo ? asset('storage/'.$this->logo) : null;
     }
 }

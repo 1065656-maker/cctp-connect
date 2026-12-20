@@ -39,7 +39,7 @@ class Formation extends Model
     /** Prochaine session ouverte aux inscriptions (la plus proche dans le temps). */
     public function urlImage(): ?string
     {
-        return $this->image ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->image) : null;
+        return $this->image ? asset('storage/'.$this->image) : null;
     }
 
     public function prochaineSession(): HasOne
