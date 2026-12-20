@@ -25,6 +25,7 @@ $traces = [
     'fleche-droite' => 'M5 12h14m-6-6 6 6-6 6',
     'fleche-gauche' => 'M19 12H5m6-6-6 6 6 6',
     'chevron-bas' => 'm6 9 6 6 6-6',
+    'chevron-droite' => 'm9 6 6 6-6 6',
     'recherche' => 'm20 20-4.3-4.3M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z',
     'filtre' => 'M4 5h16l-6 7.5V19l-4 1v-7.5L4 5Z',
     'menu' => 'M4 7h16M4 12h16M4 17h16',
