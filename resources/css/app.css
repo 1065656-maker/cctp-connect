@@ -39,6 +39,19 @@
         display: none !important;
     }
 
+    /* Mobile : un élément de grille ou un champ ne doit jamais élargir la page */
+    .grid > * {
+        min-width: 0;
+    }
+
+    input, select, textarea {
+        max-width: 100%;
+    }
+
+    [type='file'] {
+        @apply w-full text-sm file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-marque-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-marque-800 hover:file:bg-marque-100;
+    }
+
     /* Champs : coins, bordure et focus cohérents partout (y compris dans les vues admin) */
     [type='text'], [type='email'], [type='url'], [type='password'], [type='number'], [type='date'],
     [type='datetime-local'], [type='month'], [type='search'], [type='tel'], [type='time'], [type='week'],
@@ -167,7 +180,7 @@
 
     /* --- Navigation ------------------------------------------------------ */
     .nav-public {
-        @apply relative rounded-md px-3 py-2 text-sm font-semibold text-white/80 transition hover:text-white;
+        @apply relative whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold text-white/80 transition hover:text-white;
     }
 
     .nav-public[aria-current='page'] {

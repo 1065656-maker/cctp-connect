@@ -56,17 +56,17 @@
 
         <div class="grid gap-6 lg:grid-cols-3">
             {{-- Mes candidatures --}}
-            <section class="carte p-6 lg:col-span-2">
-                <div class="flex items-center justify-between gap-3">
+            <section class="carte p-5 sm:p-6 lg:col-span-2">
+                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <h3 class="text-lg font-bold">Mes candidatures</h3>
-                    <a href="{{ route('candidatures.index') }}" class="lien-fleche">Mes candidatures <x-icone nom="fleche-droite" class="h-4 w-4" /></a>
+                    <a href="{{ route('candidatures.index') }}" class="lien-fleche">Tout voir <x-icone nom="fleche-droite" class="h-4 w-4" /></a>
                 </div>
                 @if ($candidatures->isEmpty())
                     <p class="vide mt-5">Vous n'avez pas encore de candidature.</p>
                 @else
-                    <div class="mt-5 grid grid-cols-3 gap-3 text-center">
+                    <div class="mt-5 grid grid-cols-3 gap-2 text-center sm:gap-3">
                         <div class="rounded-xl bg-slate-50 p-3"><p class="text-2xl font-extrabold text-marque-900">{{ $candidatures->count() }}</p><p class="text-xs text-slate-500">au total</p></div>
-                        <div class="rounded-xl bg-slate-50 p-3"><p class="text-2xl font-extrabold text-amber-600">{{ $enCours }}</p><p class="text-xs text-slate-500">en cours d'examen</p></div>
+                        <div class="rounded-xl bg-slate-50 p-3"><p class="text-2xl font-extrabold text-amber-600">{{ $enCours }}</p><p class="text-xs text-slate-500">en examen</p></div>
                         <div class="rounded-xl bg-slate-50 p-3"><p class="text-2xl font-extrabold text-emerald-600">{{ $candidatures->whereIn('statut', ['acceptee', 'inscription_confirmee'])->count() }}</p><p class="text-xs text-slate-500">acceptée(s)</p></div>
                     </div>
                     <ul class="mt-5 divide-y divide-slate-100">
@@ -86,7 +86,7 @@
             </section>
 
             {{-- Notifications --}}
-            <section id="notifications" class="carte scroll-mt-24 p-6">
+            <section id="notifications" class="carte scroll-mt-24 p-5 sm:p-6">
                 <div class="flex items-center justify-between gap-3">
                     <h3 class="text-lg font-bold">Notifications</h3>
                     @if ($utilisateur->unreadNotifications->isNotEmpty())

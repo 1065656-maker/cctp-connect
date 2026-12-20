@@ -32,7 +32,7 @@
                 <x-marque clair />
             </a>
 
-            <nav class="hidden items-center gap-0.5 lg:flex" aria-label="Navigation principale">
+            <nav class="hidden items-center gap-0.5 xl:flex" aria-label="Navigation principale">
                 @foreach ($liensPublics as [$cle, $libelle, $url, $actif])
                     <a href="{{ $url }}" class="nav-public" @if ($actif) aria-current="page" @endif>{{ $libelle }}</a>
                 @endforeach
@@ -40,15 +40,15 @@
 
             <div class="flex items-center gap-2">
                 @auth
-                    <a href="{{ route('dashboard') }}" class="btn-accent hidden sm:inline-flex">
+                    <a href="{{ route('dashboard') }}" class="btn-accent hidden whitespace-nowrap sm:inline-flex">
                         <x-icone nom="utilisateur" class="h-4 w-4" /> Mon espace
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="btn hidden px-3 text-white/85 hover:text-white sm:inline-flex">Connexion</a>
-                    <a href="{{ route('register') }}" class="btn-accent hidden sm:inline-flex">Créer un compte</a>
+                    <a href="{{ route('login') }}" class="btn hidden whitespace-nowrap px-3 text-white/85 hover:text-white sm:inline-flex">Connexion</a>
+                    <a href="{{ route('register') }}" class="btn-accent hidden whitespace-nowrap sm:inline-flex">Créer un compte</a>
                 @endauth
 
-                <button type="button" @click="menu = !menu" class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-white hover:bg-white/10 lg:hidden"
+                <button type="button" @click="menu = !menu" class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-white hover:bg-white/10 xl:hidden"
                         :aria-expanded="menu.toString()" aria-controls="menu-mobile" aria-label="Ouvrir le menu">
                     <x-icone nom="menu" x-show="!menu" class="h-6 w-6" />
                     <x-icone nom="croix" x-show="menu" x-cloak class="h-6 w-6" />
@@ -58,7 +58,7 @@
 
         {{-- Menu mobile --}}
         <div id="menu-mobile" x-show="menu" x-cloak x-transition.opacity.duration.150ms
-             class="border-t border-white/10 bg-marque-900 lg:hidden">
+             class="border-t border-white/10 bg-marque-900 xl:hidden">
             <nav class="conteneur space-y-1 py-4" aria-label="Navigation mobile">
                 @foreach ($liensPublics as [$cle, $libelle, $url, $actif])
                     <a href="{{ $url }}" class="nav-mobile" @if ($actif) aria-current="page" @endif>{{ $libelle }}</a>
