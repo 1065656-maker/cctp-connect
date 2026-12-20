@@ -259,7 +259,7 @@
             <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
                 @foreach ($partenaires as $partenaire)
                     @php $contenu = $partenaire->urlLogo()
-                        ? '<img src="'.e($partenaire->urlLogo()).'" alt="'.e($partenaire->nom).'" class="max-h-12 max-w-[9rem] object-contain grayscale transition group-hover:grayscale-0">'
+                        ? '<img src="'.e($partenaire->urlLogo()).'" alt="'.e($partenaire->nom).'" class="max-h-12 max-w-[9rem] object-contain grayscale transition group-hover:grayscale-0" onerror="const n=document.createElement(\'span\');n.className=\'font-semibold text-slate-700\';n.textContent=this.alt;this.replaceWith(n)">'
                         : '<span class="font-semibold text-slate-700">'.e($partenaire->nom).'</span>'; @endphp
                     @if ($partenaire->url)
                         <a href="{{ $partenaire->url }}" target="_blank" rel="noopener noreferrer" title="{{ $partenaire->nom }}" class="group flex h-20 items-center rounded-2xl border border-slate-200/80 bg-white px-6 transition hover:shadow-carte">{!! $contenu !!}</a>
