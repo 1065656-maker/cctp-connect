@@ -135,7 +135,7 @@ class CatalogueAmelioreTest extends TestCase
         $this->actingAs($gestionnaire)->post('/admin/formations', ['titre' => 'Autre'] + $donnees + ['niveau' => 'expert'])->assertSessionHasErrors('niveau');
     }
 
-    public function test_les_douze_domaines_sont_crees_et_les_anciens_inutilises_retires_sans_casser_les_donnees(): void
+    public function test_les_dix_huit_domaines_sont_crees_et_les_anciens_inutilises_retires_sans_casser_les_donnees(): void
     {
         $inutilisee = Categorie::create(['nom' => 'Gestion et management', 'slug' => 'gestion-et-management']);
         $utilisee = Categorie::create(['nom' => 'Comptabilité et finance', 'slug' => 'comptabilite-et-finance']);
@@ -146,12 +146,24 @@ class CatalogueAmelioreTest extends TestCase
         foreach (CategorieSeeder::NOMS as $nom) {
             $this->assertDatabaseHas('categories', ['slug' => Str::slug($nom), 'nom' => $nom]);
         }
-        $this->assertCount(12, CategorieSeeder::NOMS);
+        $this->assertCount(18, CategorieSeeder::NOMS);
         $this->assertDatabaseMissing('categories', ['id' => $inutilisee->id]);
         $this->assertDatabaseHas('categories', ['id' => $utilisee->id]); // encore utilisée : conservée
         $this->assertSame(1, Formation::where('titre', 'Rattachee a une ancienne')->count());
 
         $this->seed(CategorieSeeder::class); // relançable sans doublon
-        $this->assertSame(1, Categorie::where('slug', 'management')->count());
+        $this->assertSame(1, Categorie::where('slug', 'management-et-leadership')->count());
+    }
+
+    public function test_une_categorie_renommee_garde_ses_formations(): void
+    {
+        $bureautique = Categorie::create(['nom' => 'Bureautique', 'slug' => 'bureautique']);
+        $this->formation('Excel avance', ['categorie_id' => $bureautique->id]);
+
+        $this->seed(CategorieSeeder::class);
+
+        $this->assertDatabaseHas('categories', ['id' => $bureautique->id, 'slug' => 'bureautique-et-outils-professionnels', 'nom' => 'Bureautique et outils professionnels']);
+        $this->assertDatabaseMissing('categories', ['slug' => 'bureautique']);
+        $this->assertSame($bureautique->id, Formation::where('titre', 'Excel avance')->value('categorie_id'));
     }
 }
