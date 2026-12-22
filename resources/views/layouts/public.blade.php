@@ -26,7 +26,7 @@
     @endphp
 
     <header x-data="{ menu: false }" @keydown.escape.window="menu = false"
-            class="sticky top-0 z-40 bg-marque-900 text-white shadow-[0_1px_0_rgba(255,255,255,.06)]">
+            class="sticky top-0 z-40 {{ request()->is('/') ? 'bg-marque-950' : 'bg-marque-900' }} text-white shadow-[0_1px_0_rgba(255,255,255,.06)]">
         <div class="conteneur flex h-16 items-center justify-between gap-4">
             <a href="{{ url('/') }}" class="rounded-lg" aria-label="CCTP CONNECT, accueil">
                 <x-marque clair />

@@ -12,11 +12,13 @@ if (zonesQr.length > 0) {
     });
 }
 
-// Bannière d'accueil : réseau animé (et photo en parallaxe si elle existe), chargés seulement sur l'accueil
+// Accueil : globe animé, apparitions au défilement (et photo en parallaxe si elle existe), chargés seulement sur cette page
 const toileReseau = document.querySelector('[data-fond-reseau]');
 if (toileReseau) {
-    import('./fond-reseau.js').then(({ demarrerFondReseau, demarrerParallaxe }) => {
+    import('./fond-reseau.js').then(({ demarrerFondReseau, demarrerApparitions, demarrerLueurs, demarrerParallaxe }) => {
         demarrerFondReseau(toileReseau);
+        demarrerApparitions(document.querySelectorAll('#contenu > section'));
+        document.querySelectorAll('[data-cascade]').forEach(demarrerLueurs);
         const photo = document.querySelector('[data-parallaxe]');
         if (photo) demarrerParallaxe(photo);
     });

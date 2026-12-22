@@ -4,31 +4,44 @@
 
 @section('avant-contenu')
     {{-- Bannière et moteur de recherche --}}
-    <section class="fond-motif relative isolate overflow-hidden text-white" data-banniere>
+    <section class="fond-espace relative isolate overflow-hidden text-white" data-banniere>
+        {{-- Ouverture animée : une fois par visite (?ouverture=1 pour la revoir). Posée ici pour éviter tout clignotement ;
+             le délai garantit que le contenu s'affiche même si le script principal ne se charge pas. --}}
+        <script>
+            (function (banniere) {
+                try {
+                    var forcer = new URLSearchParams(location.search).has('ouverture');
+                    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                    if (!forcer && (sessionStorage.getItem('cctp-ouverture') || location.hash)) return;
+                    sessionStorage.setItem('cctp-ouverture', '1');
+                    banniere.classList.add('ouverture');
+                    setTimeout(function () { banniere.classList.remove('ouverture'); }, 5000);
+                } catch (e) { /* stockage indisponible : page affichée sans ouverture */ }
+            })(document.currentScript.parentElement);
+        </script>
         {{-- Photo facultative : déposer public/images/accueil.jpg (une vraie photo du Centre) pour l'afficher --}}
         @if (file_exists(public_path('images/accueil.jpg')))
             <img src="/images/accueil.jpg" alt="" data-parallaxe
                  class="pointer-events-none absolute inset-x-0 -top-[10%] -z-10 h-[120%] w-full object-cover opacity-35 mix-blend-luminosity">
         @endif
-        {{-- Réseau animé (resources/js/fond-reseau.js) : la couleur des points vient de text-or-300 --}}
+        {{-- Globe animé (resources/js/fond-reseau.js) : la couleur des nœuds vient de text-or-300 --}}
         <canvas data-fond-reseau class="pointer-events-none absolute inset-0 -z-10 h-full w-full text-or-300" aria-hidden="true"></canvas>
-        <div class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-marque-950/80 via-marque-950/30 to-transparent"></div>
-        <div class="conteneur relative grid gap-12 py-16 sm:py-20 lg:grid-cols-12 lg:items-center lg:py-24">
-            <div class="lg:col-span-7">
-                <p class="surtitre text-or-300">{{ config('cctp.rattachement') }}</p>
-                <h1 class="mt-4 text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">{{ config('cctp.nom') }}</h1>
-                <p class="mt-5 max-w-xl text-lg leading-relaxed text-slate-300">{{ config('cctp.slogan') }}</p>
+        <div class="conteneur relative grid gap-8 pb-8 pt-14 sm:pt-20 lg:min-h-[calc(100svh-9.5rem)] lg:grid-cols-12 lg:items-center lg:py-10">
+            <div class="lg:col-span-6">
+                <p class="surtitre text-or-300" data-entree>{{ config('cctp.rattachement') }}</p>
+                <h1 class="mt-4 text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl" data-entree style="--rang: 1">{{ config('cctp.nom') }}</h1>
+                <p class="mt-5 max-w-xl text-lg leading-relaxed text-slate-300" data-entree style="--rang: 2">{{ config('cctp.slogan') }}</p>
 
-                <form method="GET" action="{{ route('formations.index') }}" role="search"
-                      class="mt-9 flex max-w-2xl flex-col gap-2 rounded-2xl bg-white p-2 shadow-2xl shadow-black/20 sm:flex-row sm:items-center">
-                    <label class="relative flex-1">
+                <form method="GET" action="{{ route('formations.index') }}" role="search" data-entree style="--rang: 3"
+                      class="mt-9 flex max-w-2xl flex-col gap-2 rounded-2xl bg-white p-2 shadow-2xl shadow-black/20 sm:flex-row sm:items-center lg:flex-wrap">
+                    <label class="relative flex-1 lg:basis-full">
                         <span class="sr-only">Rechercher une formation</span>
                         <x-icone nom="recherche" class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
                         <input type="search" name="q" placeholder="Rechercher une formation" aria-label="Rechercher une formation"
                                class="w-full border-0 py-3 pl-11 shadow-none focus:ring-0">
                     </label>
-                    <span class="hidden h-8 w-px bg-slate-200 sm:block" aria-hidden="true"></span>
-                    <select name="categorie" aria-label="Domaine" class="border-0 py-3 shadow-none focus:ring-0 sm:w-52">
+                    <span class="hidden h-8 w-px bg-slate-200 sm:block lg:h-px lg:w-full" aria-hidden="true"></span>
+                    <select name="categorie" aria-label="Domaine" class="border-0 py-3 shadow-none focus:ring-0 sm:w-52 lg:w-auto lg:min-w-0 lg:flex-1">
                         <option value="">Tous les domaines</option>
                         @foreach ($categories as $categorie)
                             <option value="{{ $categorie->slug }}">{{ $categorie->nom }}</option>
@@ -37,41 +50,48 @@
                     <button type="submit" class="btn-primaire btn-lg">Rechercher</button>
                 </form>
 
-                <div class="mt-6 flex flex-wrap gap-3">
+                <div class="mt-6 flex flex-wrap gap-3" data-entree style="--rang: 4">
                     <a href="{{ route('formations.index') }}" class="btn-accent btn-lg">Découvrir nos formations</a>
                     <a href="{{ auth()->check() ? route('formations.index') : route('register') }}" class="btn-clair btn-lg">S'inscrire à une formation</a>
                 </div>
             </div>
 
-            {{-- Aperçu des prochaines rentrées : donne immédiatement une raison d'agir --}}
-            <aside class="lg:col-span-5" aria-label="Prochaines rentrées">
-                <div class="rounded-3xl border border-white/10 bg-white/[0.06] p-6 backdrop-blur-sm sm:p-7">
-                    <div class="flex items-center justify-between">
-                        <p class="text-sm font-bold text-white">Prochaines rentrées</p>
-                        <a href="{{ route('calendrier') }}" class="text-xs font-semibold text-or-300 hover:text-or-200">Calendrier complet</a>
-                    </div>
-                    <ul class="mt-5 space-y-3">
-                        @forelse ($prochainesSessions->take(3) as $session)
-                            <li>
-                                <a href="{{ route('formations.show', $session->formation->slug) }}" class="group flex items-center gap-4 rounded-2xl bg-white/[0.06] p-3 transition hover:bg-white/[0.12]">
-                                    <span class="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-white text-marque-900">
-                                        <span class="text-lg font-extrabold leading-none">{{ $session->date_debut->format('d') }}</span>
-                                        <span class="mt-0.5 text-[0.65rem] font-bold uppercase tracking-wide text-or-600">{{ $session->date_debut->locale('fr')->isoFormat('MMM') }}</span>
-                                    </span>
-                                    <span class="min-w-0 flex-1">
-                                        <span class="block truncate text-sm font-semibold text-white">{{ $session->formation->titre }}</span>
-                                        <span class="mt-0.5 block text-xs text-slate-300">{{ $session->placesRestantes() }} place(s) restante(s)</span>
-                                    </span>
-                                    <x-icone nom="fleche-droite" class="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-or-300" />
-                                </a>
-                            </li>
-                        @empty
-                            <li class="rounded-2xl border border-dashed border-white/15 p-5 text-sm text-slate-300">Les prochaines dates seront annoncées ici.</li>
-                        @endforelse
-                    </ul>
-                </div>
-            </aside>
+            {{-- Globe des domaines : raccourcis visuels, les mêmes liens figurent dans « Domaines de formation » --}}
+            <div class="relative h-[23rem] sm:h-[28rem] lg:col-span-6 lg:h-[36rem]" data-globe aria-hidden="true">
+                @foreach ($categories as $categorie)
+                    <a href="{{ route('formations.index', ['categorie' => $categorie->slug]) }}" tabindex="-1" data-noeud class="etiquette-globe">{{ $categorie->nom }}</a>
+                @endforeach
+            </div>
         </div>
+
+        {{-- Aperçu des prochaines rentrées : donne immédiatement une raison d'agir --}}
+        <aside class="relative border-t border-white/10 bg-marque-950/60" aria-label="Prochaines rentrées" data-entree style="--rang: 4">
+            <div class="conteneur flex flex-col gap-4 py-5 lg:flex-row lg:items-center lg:gap-8">
+                <div class="flex shrink-0 items-baseline justify-between gap-4 lg:block">
+                    <p class="text-sm font-bold text-white">Prochaines rentrées</p>
+                    <a href="{{ route('calendrier') }}" class="text-xs font-semibold text-or-300 hover:text-or-200">Calendrier complet</a>
+                </div>
+                <ul class="grid flex-1 gap-3 md:grid-cols-3">
+                    @forelse ($prochainesSessions->take(3) as $session)
+                        <li>
+                            <a href="{{ route('formations.show', $session->formation->slug) }}" class="group flex items-center gap-3 rounded-xl bg-white/[0.06] p-2.5 transition hover:bg-white/[0.12]">
+                                <span class="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg bg-white text-marque-900">
+                                    <span class="text-base font-extrabold leading-none">{{ $session->date_debut->format('d') }}</span>
+                                    <span class="mt-0.5 text-[0.65rem] font-bold uppercase tracking-wide text-or-600">{{ $session->date_debut->locale('fr')->isoFormat('MMM') }}</span>
+                                </span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block truncate text-sm font-semibold text-white">{{ $session->formation->titre }}</span>
+                                    <span class="mt-0.5 block text-xs text-slate-300">{{ $session->placesRestantes() }} place(s) restante(s)</span>
+                                </span>
+                                <x-icone nom="fleche-droite" class="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-or-300" />
+                            </a>
+                        </li>
+                    @empty
+                        <li class="text-sm text-slate-300 md:col-span-3">Les prochaines dates seront annoncées ici.</li>
+                    @endforelse
+                </ul>
+            </div>
+        </aside>
     </section>
 @endsection
 
@@ -85,9 +105,9 @@
             </div>
             <a href="{{ route('formations.index') }}" class="lien-fleche">Tout le catalogue <x-icone nom="fleche-droite" class="h-4 w-4" /></a>
         </div>
-        <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-cascade>
             @foreach ($categories as $categorie)
-                <a href="{{ route('formations.index', ['categorie' => $categorie->slug]) }}"
+                <a href="{{ route('formations.index', ['categorie' => $categorie->slug]) }}" style="--rang: {{ $loop->index }}"
                    class="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 transition hover:border-marque-200 hover:shadow-carte">
                     <x-icone-domaine :slug="$categorie->slug" class="h-10 w-10 text-marque-700 transition duration-200 group-hover:scale-110" />
                     <span class="min-w-0 flex-1">
