@@ -33,15 +33,15 @@
                 <p class="mt-5 max-w-xl text-lg leading-relaxed text-slate-300" data-entree style="--rang: 2">{{ config('cctp.slogan') }}</p>
 
                 <form method="GET" action="{{ route('formations.index') }}" role="search" data-entree style="--rang: 3"
-                      class="mt-9 flex max-w-2xl flex-col gap-2 rounded-2xl bg-white p-2 shadow-2xl shadow-black/20 sm:flex-row sm:items-center lg:flex-wrap">
+                      class="mt-9 flex max-w-2xl flex-col gap-2 rounded-2xl bg-white p-2 shadow-2xl shadow-black/20 md:flex-row md:items-center lg:flex-wrap">
                     <label class="relative flex-1 lg:basis-full">
                         <span class="sr-only">Rechercher une formation</span>
                         <x-icone nom="recherche" class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
                         <input type="search" name="q" placeholder="Rechercher une formation" aria-label="Rechercher une formation"
                                class="w-full border-0 py-3 pl-11 shadow-none focus:ring-0">
                     </label>
-                    <span class="hidden h-8 w-px bg-slate-200 sm:block lg:h-px lg:w-full" aria-hidden="true"></span>
-                    <select name="categorie" aria-label="Domaine" class="border-0 py-3 shadow-none focus:ring-0 sm:w-52 lg:w-auto lg:min-w-0 lg:flex-1">
+                    <span class="hidden h-8 w-px bg-slate-200 md:block lg:h-px lg:w-full" aria-hidden="true"></span>
+                    <select name="categorie" aria-label="Domaine" class="border-0 py-3 shadow-none focus:ring-0 md:w-52 lg:w-auto lg:min-w-0 lg:flex-1">
                         <option value="">Tous les domaines</option>
                         @foreach ($categories as $categorie)
                             <option value="{{ $categorie->slug }}">{{ $categorie->nom }}</option>
