@@ -16,27 +16,22 @@
     @php
         $liensPublics = [
             ['accueil', 'Accueil', url('/'), request()->is('/')],
-            ['formations', 'Formations', route('formations.index'), request()->routeIs('formations.*')],
+            ['catalogue', 'Formations', route('formations.index'), request()->routeIs('formations.*')],
             ['calendrier', 'Calendrier', route('calendrier'), request()->routeIs('calendrier')],
-            ['actualites', 'Actualités', route('actualites.index'), request()->routeIs('actualites.*')],
-            ['entreprises', 'Entreprises', route('entreprises'), request()->routeIs('entreprises')],
-            ['apropos', 'À propos', route('apropos'), request()->routeIs('apropos')],
-            ['contact', 'Contact', route('contact'), request()->routeIs('contact')],
+            ['journal', 'Actualités', route('actualites.index'), request()->routeIs('actualites.*')],
+            ['entreprise', 'Entreprises', route('entreprises'), request()->routeIs('entreprises')],
+            ['info', 'À propos', route('apropos'), request()->routeIs('apropos')],
+            ['courrier', 'Contact', route('contact'), request()->routeIs('contact')],
         ];
     @endphp
 
-    <header x-data="{ menu: false }" @keydown.escape.window="menu = false"
+    <header x-data="{ menu: false }" @keydown.escape.window="if (menu) { menu = false; $refs.boutonMenu.focus() }"
+            @click.outside="menu = false" @focusin.window="if (! $root.contains($event.target)) menu = false"
             class="sticky top-0 z-40 {{ request()->is('/') ? 'bg-marque-950' : 'bg-marque-900' }} text-white shadow-[0_1px_0_rgba(255,255,255,.06)]">
-        <div class="conteneur flex h-16 items-center justify-between gap-4">
+        <div class="conteneur relative flex h-16 items-center justify-between gap-4">
             <a href="{{ url('/') }}" class="rounded-lg" aria-label="CCTP CONNECT, accueil">
                 <x-marque clair />
             </a>
-
-            <nav class="hidden items-center gap-0.5 xl:flex" aria-label="Navigation principale">
-                @foreach ($liensPublics as [$cle, $libelle, $url, $actif])
-                    <a href="{{ $url }}" class="nav-public" @if ($actif) aria-current="page" @endif>{{ $libelle }}</a>
-                @endforeach
-            </nav>
 
             <div class="flex items-center gap-2">
                 @auth
@@ -48,22 +43,26 @@
                     <a href="{{ route('register') }}" class="btn-accent hidden whitespace-nowrap sm:inline-flex">Créer un compte</a>
                 @endauth
 
-                <button type="button" @click="menu = !menu" class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-white hover:bg-white/10 xl:hidden"
-                        :aria-expanded="menu.toString()" aria-controls="menu-mobile" aria-label="Ouvrir le menu">
-                    <x-icone nom="menu" x-show="!menu" class="h-6 w-6" />
-                    <x-icone nom="croix" x-show="menu" x-cloak class="h-6 w-6" />
+                <button type="button" x-ref="boutonMenu" @click="menu = !menu"
+                        class="inline-flex h-10 items-center gap-2 rounded-lg px-2.5 text-sm font-semibold text-white transition hover:bg-white/10 sm:border sm:border-white/25 sm:px-3.5"
+                        :class="menu && 'bg-white/10'" aria-expanded="false" :aria-expanded="menu.toString()" aria-controls="menu-principal">
+                    <x-icone nom="menu" x-show="!menu" class="h-6 w-6 sm:h-5 sm:w-5" />
+                    <x-icone nom="croix" x-show="menu" x-cloak class="h-6 w-6 sm:h-5 sm:w-5" />
+                    <span class="sr-only sm:not-sr-only">Menu</span>
                 </button>
             </div>
-        </div>
 
-        {{-- Menu mobile --}}
-        <div id="menu-mobile" x-show="menu" x-cloak x-transition.opacity.duration.150ms
-             class="border-t border-white/10 bg-marque-900 xl:hidden">
-            <nav class="conteneur space-y-1 py-4" aria-label="Navigation mobile">
-                @foreach ($liensPublics as [$cle, $libelle, $url, $actif])
-                    <a href="{{ $url }}" class="nav-mobile" @if ($actif) aria-current="page" @endif>{{ $libelle }}</a>
-                @endforeach
-                <div class="grid gap-2 border-t border-white/10 pt-4 sm:hidden">
+            {{-- Menu déroulant : pleine largeur sur téléphone, panneau aligné à droite au-delà --}}
+            <div id="menu-principal" x-show="menu" x-cloak
+                 x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="-translate-y-2 opacity-0"
+                 x-transition:leave="transition duration-100 ease-in" x-transition:leave-end="-translate-y-2 opacity-0"
+                 class="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/10 bg-marque-950 p-3 shadow-2xl shadow-black/40 sm:left-auto sm:right-6 sm:mt-2 sm:max-h-[calc(100dvh-5rem)] sm:w-72 sm:rounded-2xl sm:border sm:p-2 lg:right-8">
+                <nav class="space-y-0.5" aria-label="Navigation principale">
+                    @foreach ($liensPublics as [$icone, $libelle, $url, $actif])
+                        <a href="{{ $url }}" class="nav-menu" @if ($actif) aria-current="page" @endif><x-icone :nom="$icone" /> {{ $libelle }}</a>
+                    @endforeach
+                </nav>
+                <div class="mt-3 grid gap-2 border-t border-white/10 pt-3 sm:hidden">
                     @auth
                         <a href="{{ route('dashboard') }}" class="btn-accent">Mon espace</a>
                     @else
@@ -71,7 +70,7 @@
                         <a href="{{ route('login') }}" class="btn-clair">Connexion</a>
                     @endauth
                 </div>
-            </nav>
+            </div>
         </div>
     </header>
 

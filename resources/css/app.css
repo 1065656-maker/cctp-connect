@@ -179,20 +179,21 @@
     }
 
     /* --- Navigation ------------------------------------------------------ */
-    .nav-public {
-        @apply relative whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold text-white/80 transition hover:text-white;
+    .nav-menu {
+        @apply flex items-center gap-3 rounded-lg px-3 py-2.5 text-base font-semibold text-white/85 transition hover:bg-white/10 hover:text-white sm:text-sm;
     }
 
-    .nav-public[aria-current='page'] {
-        @apply text-white after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:rounded-full after:bg-or-300;
+    .nav-menu svg {
+        @apply text-marque-300;
     }
 
-    .nav-mobile {
-        @apply block rounded-lg px-3 py-2.5 text-base font-semibold text-white/85 hover:bg-white/10 hover:text-white;
-    }
-
-    .nav-mobile[aria-current='page'] {
+    .nav-menu[aria-current='page'],
+    .nav-menu[aria-current='page'] svg {
         @apply bg-white/10 text-or-200;
+    }
+
+    .nav-menu[aria-current='page'] svg {
+        @apply bg-transparent;
     }
 
     /* --- Pagination Laravel (vue par défaut) ---------------------------- */
